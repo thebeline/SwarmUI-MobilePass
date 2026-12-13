@@ -11,7 +11,7 @@ class CalmDarkTheme {
         this.active = false;
         /** localStorage key for the opt-in phone bottom navigation. */
         this.bottomNavKey = 'calm_dark_bottom_nav';
-        /** localStorage key recording that the first-run History height (J6) was applied. */
+        /** localStorage key holding the bottomSectionBarPos applied by the first-run History height (J6). */
         this.historyDefaultKey = 'calm_dark_history_default_applied';
         /** First-run height of the History body on desktop, in px (tokens.md D13). */
         this.historyDefaultPx = 176;
@@ -80,6 +80,9 @@ class CalmDarkTheme {
         this.ensureNavToggle();
         if (active) {
             this.applyHistoryDefault();
+        }
+        else if (wasActive) {
+            this.revertHistoryDefault();
         }
         this.refresh();
         this.markUserAdminSelection();
@@ -362,12 +365,21 @@ class CalmDarkTheme {
         if (genTabLayout.isSmallWindow || localStorage.getItem(this.historyDefaultKey) || genTabLayout.bottomSectionBarPos != -1 || genTabLayout.bottomShut) {
             return;
         }
-        localStorage.setItem(this.historyDefaultKey, 'true');
         let info = getRequiredElementById('bottom_info_bar').offsetHeight;
         let tabs = getRequiredElementById('bottombartabcollection').offsetHeight;
         // Core sizes the bottom bar as (bottomSectionBarPos - 45px).
         genTabLayout.bottomSectionBarPos = this.historyDefaultPx + info + tabs + 45;
+        localStorage.setItem(this.historyDefaultKey, `${genTabLayout.bottomSectionBarPos}`);
         genTabLayout.reapplyPositions();
+    }
+
+    /** Switching away from Calm Dark hands back core's native History height, unless the user has dragged it since. */
+    revertHistoryDefault() {
+        let applied = parseInt(localStorage.getItem(this.historyDefaultKey) || '0');
+        if (applied > 0 && genTabLayout.bottomSectionBarPos == applied) {
+            genTabLayout.bottomSectionBarPos = -1;
+            genTabLayout.reapplyPositions();
+        }
     }
 
     /** Re-runs core's layout when the in-flow phone status bar changes height. */
