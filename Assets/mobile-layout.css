@@ -1,27 +1,6 @@
-/* Structural overrides only. Upstream paths refer to SwarmUI v0.9.8.4. */
-
-/* On-screen keyboard vs. the Generate bottom bar. Keyed on core's .small-window class rather than the
-   media query below, so it also covers Mobile layout mode on a wide screen (layout.js:151).
-   Core sets body.mobile-keyboard-open for any visual-viewport shrink over 100px, i.e. any keyboard
-   (layout.js:208-218, run from the window resize listener at :1213), and that class hides the whole
-   bar (genpage.css:2845-2847). The bar holds editable fields itself: the selected-LoRA weights
-   (loras.js:126-140), every library tab's filter and depth inputs (browsers.js:680-681), the Tools tab
-   (GenerateTab.cshtml:257-263) and every Generate-tab modal (GenerateTab.cshtml:265). Hiding the
-   focused field blurs it and the keyboard closes again. Keep the bar while focus is inside it. */
-.small-window.mobile-keyboard-open #t2i_bottom_bar:focus-within {
-    display: flex !important;
-}
-
-/* With the sheet shut, core also zeroes the peek's inline height while the keyboard is up
-   (layout.js:726-727,743). Give the peek its content height back and lift it to the top of the
-   layout viewport, away from the keyboard at the bottom; core pins only its own prompt above the
-   keyboard (genpage.css:2838-2844). Modals are fixed to the viewport and don't depend on the bar's
-   box (genpage.css:2870-2877), so they are left alone. */
-.small-window.mobile-keyboard-open:not(.mobile-panel-bottom-open):not(.modal-open) #t2i_bottom_bar:focus-within {
-    top: env(safe-area-inset-top, 0px);
-    bottom: auto;
-    height: auto !important;
-}
+/* Structural overrides only. Upstream paths refer to SwarmUI v0.9.8.4.
+   The keyboard closing on bottom-bar fields (LoRA weights, filters, Generate-tab modals) is a core bug,
+   fixed upstream rather than here: mcmonkeyprojects/SwarmUI#1618. */
 
 @media (max-width: 768px) {
     /* Tab strips: src/Pages/Text2Image.cshtml:51 and
