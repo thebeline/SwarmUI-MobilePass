@@ -1543,13 +1543,17 @@ input[type="checkbox"] {
     margin-right: 8px;
 }
 
-/* Peek: one quiet row for the model and queue (D11). */
+/* Peek (D11; GenerateTab.cshtml:158-164). Collapsed, it is one quiet 44px row: Model, the "Presets (n)" and
+   "LoRAs (n)" buttons (calm-dark.js, selection indicators) that open the sheet on that tab, and the queue.
+   In the open sheet the row wraps, and core's own Presets and LoRAs wrappers become full-width rows above
+   the library tabs, with the weight, confinement and remove controls at phone size. Core measures this bar
+   for the peek height (layout.js:449-457) after it syncs the panel classes (:340-341, :357-358). */
 .small-window #bottom_info_bar {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
-    min-height: 28px;
+    min-height: 44px;
     padding: 0 8px 0 var(--cd-gutter);
     white-space: nowrap;
     overflow: hidden;
@@ -1565,6 +1569,176 @@ input[type="checkbox"] {
 
 .small-window #bottom_info_bar .bottom-info-bar-component:has(.num_jobs_span) {
     flex: 1 1 0;
+}
+
+/* A 44px, 16px Model select that shrinks before it clips; max-width caps core's inline width from
+   autoSelectWidth (site.js:701-712). Collapsed, the select stands alone: the "Model:" label (b and text,
+   GenerateTab.cshtml:160) is dropped to give the name room next to the indicators and Library. */
+.small-window #bottom_info_bar .bottom-info-bar-component:has(> #current_model) {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    padding-left: 0;
+    border-left: none;
+}
+
+.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar .bottom-info-bar-component:has(> #current_model) {
+    font-size: 0;
+}
+
+.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar .bottom-info-bar-component:has(> #current_model) > b {
+    display: none;
+}
+
+.small-window #current_model {
+    flex: 0 1 auto;
+    min-width: 44px;
+    height: 44px;
+    max-width: 100%;
+    margin-left: 6px;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.small-window:not(.mobile-panel-bottom-open) #current_model {
+    margin-left: 0;
+}
+
+.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
+    display: none !important; /* inline style.display from presets.js:419, loras.js:256 */
+}
+
+.cd-peek-chip {
+    display: none;
+}
+
+/* The visible pill is 32px; transparent block borders keep the target at 44px. */
+.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar > .cd-peek-chip:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 10px;
+    border: 6px solid transparent;
+    border-inline-width: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06) padding-box;
+    color: var(--text);
+    font: 500 13px/18px var(--bs-body-font-family);
+    white-space: nowrap;
+}
+
+.small-window #bottom_info_bar > .cd-peek-chip:active {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.small-window.mobile-panel-bottom-open #bottom_info_bar {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    padding-right: var(--cd-gutter);
+    padding-bottom: 8px;
+}
+
+/* Core's empty info and queue slots (GenerateTab.cshtml:159,163) would otherwise hold a divider or a blank line. */
+.small-window #bottom_info_bar > .bottom-info-bar-component:has(> :is(.other_info_span, .num_jobs_span):empty) {
+    display: none;
+}
+
+.small-window.mobile-panel-bottom-open #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
+    order: 1;
+    flex: 1 1 100%;
+    overflow: visible;
+    padding: 4px 0 0;
+    border-left: none;
+}
+
+/* "Current presets (n, …):" and "Current LoRAs (n):" read as section labels. */
+.small-window #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) > span:first-child {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-soft);
+}
+
+.small-window #bottom_info_bar :is(#current_preset_list_view, #current_lora_list_view) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* One row per selection (presets.js:381-392, loras.js:116-240): label, then controls. Core's pill
+   (genpage.css:653-659) drops its right border. */
+.small-window #bottom_info_bar .preset-in-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 0 0 12px;
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    background: var(--background-soft);
+    color: var(--text-strong);
+    font-size: 14px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* Long LoRA names wrap to two lines; tapping the name still opens core's info popover (loras.js:219-224). */
+.small-window #current_lora_list_view .lora-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Confinement: core sizes it inline for its own font, which clips at 16px (loras.js:150-156). Size it to the
+   selected label instead; without field-sizing it falls back to the widest option. */
+.small-window #current_lora_list_view .preset-in-list > select {
+    flex: 0 0 auto;
+    field-sizing: content;
+    width: auto !important; /* inline style.width from loras.js:155 */
+    min-width: 44px;
+    max-width: 128px;
+    height: 44px;
+    padding: 0 4px;
+}
+
+.small-window #current_lora_list_view .lora-weight-input {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 44px;
+    padding: 0 6px;
+    text-align: center;
+}
+
+.small-window #bottom_info_bar .preset-remove-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--cd-radius-control);
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* No sticky red hover on touch (genpage.css:674-676). */
+.small-window #bottom_info_bar .preset-remove-button:hover {
+    background: transparent;
+}
+
+.small-window #bottom_info_bar .preset-remove-button:active {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-strong);
 }
 
 /* The status bar is first in core's phone flex column (genpage.css:9-20). */
@@ -1728,22 +1902,18 @@ body.cd-nav-visible .settings_submit_confirmer {
     padding-bottom: 12px;
 }
 
-/* The collapsed peek is one row: Model, queue and Library. Library tabs, Presets and LoRAs live in the
-   open sheet. */
+/* The collapsed peek is one row: Model, the selection indicators, queue and Library. The library tabs live
+   in the open sheet; the Presets and LoRAs rows are handled with the peek above, for both nav states. */
 body.cd-nav-visible #bottombartabcollection .nav-item {
     display: none;
 }
 
-body.cd-nav-visible #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
-    display: none !important; /* inline style.display from presets.js:419, loras.js:256 */
-}
-
-body.cd-bottom-nav.small-window #bottom_info_bar {
-    min-height: 44px;
+body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar {
     padding-right: 0;
 }
 
-body.cd-bottom-nav.small-window .cd-library-button {
+/* Collapsed only: in the open sheet the bar wraps, and a hidden button would hold a row. */
+body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) .cd-library-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1762,8 +1932,4 @@ body.cd-bottom-nav.small-window .cd-library-button {
 
 body.cd-bottom-nav.small-window .cd-library-button:active {
     background: rgba(255, 255, 255, 0.06);
-}
-
-.small-window.mobile-panel-bottom-open .cd-library-button {
-    visibility: hidden;
 }

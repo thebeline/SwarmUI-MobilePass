@@ -33,6 +33,8 @@ class CalmDarkTheme {
         this.suppressClick = null;
         /** Interrupt buttons this theme disabled while idle, re-enabled on exit (idle interrupt feature). */
         this.disabledByTheme = new Set();
+        /** The peek's "Presets (n)" and "LoRAs (n)" buttons with their core wrapper and list (selection indicators feature). */
+        this.selectionChips = [];
     }
 
     /** Returns true if the Calm Dark stylesheet is currently applied. */
@@ -156,6 +158,7 @@ class CalmDarkTheme {
             { name: 'idle interrupt', missing: () => this.missingInterrupt(), on: () => this.onInterrupt() },
             { name: 'status bar layout', missing: () => this.missingStatusBar(), on: () => this.onStatusBar() },
             { name: 'bottom navigation', missing: () => this.missingBottomNav(), on: () => this.onBottomNav() },
+            { name: 'selection indicators', missing: () => this.missingSelectionChips(), on: () => this.onSelectionChips(), refresh: () => this.updateSelectionChips() },
             { name: 'user admin selection', missing: () => this.missingUserAdmin(), on: () => this.onUserAdmin() }
         ];
     }
@@ -766,6 +769,96 @@ class CalmDarkTheme {
     onNavTouchStart(e) {
         if (document.body.classList.contains('cd-nav-visible')) {
             e.stopPropagation();
+        }
+    }
+
+    /* ===== Peek selection indicators: "Presets (n)" and "LoRAs (n)" open the sheet on that tab ===== */
+
+    missingSelectionChips() {
+        if (typeof genTabLayout == 'undefined' || !genTabLayout || typeof genTabLayout.openMobilePanel != 'function') {
+            return 'genTabLayout.openMobilePanel()';
+        }
+        return this.findMissing(['translate'], ['bottom_info_bar', 'current_presets_wrapper', 'current_preset_list_view', 'current_loras_wrapper', 'current_lora_list_view']);
+    }
+
+    /** One button after each core wrapper (GenerateTab.cshtml:161-162). Core shows a wrapper by writing its inline display (presets.js:419, loras.js:256) and rebuilds its rows (presets.js:367-392, loras.js:105-257); both are watched. */
+    onSelectionChips() {
+        this.selectionChips = [];
+        let groups = [
+            ['current_presets_wrapper', 'current_preset_list_view', '#Presets-Tab', translate('Presets')],
+            ['current_loras_wrapper', 'current_lora_list_view', '#Loras-Tab', translate('LoRAs')]
+        ];
+        for (let [wrapperId, listId, href, label] of groups) {
+            let wrapper = document.getElementById(wrapperId);
+            let list = document.getElementById(listId);
+            let chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'cd-peek-chip';
+            chip.hidden = true;
+            chip.addEventListener('click', () => this.openLibraryTab(href));
+            wrapper.after(this.ownNode(chip));
+            this.selectionChips.push({ chip: chip, wrapper: wrapper, list: list, label: label });
+            this.observe(wrapper, { attributes: true, attributeFilter: ['style'] }, () => this.updateSelectionChips());
+            this.observe(list, { childList: true }, () => this.updateSelectionChips());
+        }
+        this.listen(document.getElementById('bottom_info_bar'), 'keydown', (e) => this.onRemoveKey(e));
+        this.onUndo(() => {
+            this.selectionChips = [];
+            for (let button of document.querySelectorAll('#bottom_info_bar .preset-remove-button[data-cd-button]')) {
+                for (let name of ['role', 'tabindex', 'aria-label', 'data-cd-button']) {
+                    button.removeAttribute(name);
+                }
+            }
+        });
+        this.updateSelectionChips();
+    }
+
+    /** Shows each button only while core shows its wrapper, with core's row count; labels the click-only remove controls. */
+    updateSelectionChips() {
+        for (let group of this.selectionChips) {
+            let rows = [...group.list.getElementsByClassName('preset-in-list')];
+            let count = group.wrapper.style.display == 'none' ? 0 : rows.length;
+            let text = `${group.label} (${count})`;
+            if (group.chip.textContent != text) {
+                group.chip.textContent = text;
+            }
+            group.chip.hidden = count == 0;
+            for (let row of rows) {
+                this.markRemoveButton(row);
+            }
+        }
+    }
+
+    /** Core's remove control is a click-only div (presets.js:383-390, loras.js:163-169); give it button semantics and the row's name. */
+    markRemoveButton(row) {
+        let button = row.querySelector('.preset-remove-button');
+        if (!button || button.dataset.cdButton) {
+            return;
+        }
+        let nameElem = row.querySelector('.lora-name');
+        let name = nameElem ? nameElem.textContent : (row.firstChild && row.firstChild.nodeType == Node.TEXT_NODE ? row.firstChild.textContent : '');
+        button.dataset.cdButton = 'true';
+        button.setAttribute('role', 'button');
+        button.setAttribute('tabindex', '0');
+        button.setAttribute('aria-label', `${translate('Remove')} ${name}`.trim());
+    }
+
+    /** Enter/Space on a focused remove control clicks it. */
+    onRemoveKey(e) {
+        let button = e.target.closest ? e.target.closest('.preset-remove-button[data-cd-button]') : null;
+        if (button && e.target == button) {
+            this.onButtonKey(e, button);
+        }
+    }
+
+    /** Opens the library sheet on a tab. Clicking core's own tab link selects it, and core's handler opens the sheet (layout.js:1143-1154). */
+    openLibraryTab(href) {
+        let tab = document.querySelector(`#bottombartabcollection a[href="${href}"]`);
+        if (tab) {
+            tab.click();
+        }
+        if (genTabLayout.isSmallWindow && !document.body.classList.contains('mobile-panel-bottom-open')) {
+            genTabLayout.openMobilePanel('bottom');
         }
     }
 
