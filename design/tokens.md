@@ -16,7 +16,7 @@ The numbers refer to items in the adversarial critique (`.scratch/agents/design-
 | # | Critique item | Decision in r2 | Section |
 |---|---|---|---|
 | 1 | The bottom nav and the keyboard must share one geometry contract | The native `#toptablist` becomes a fixed bottom nav of **56px + `env(safe-area-inset-bottom)`**, and the Quick Tools spacer is dropped. On Generate, that height is reserved once, as bottom padding on `#bottombartabcollection`. Core already counts that strip in `getMobileBottomPeekPx()`, so the stage, sheet and gesture maths stay core's. On every other tab, it is reserved once, as bottom padding on the tab pane. There is no `getViewportHeight` override. When the IME is open, the nav and peek are hidden, the prompt is pinned with core's pin, the prompt is a scrollable **16px** field, and the **52px** action row stays visible. | Phone geometry contract |
-| 2 | Progress says something the data does not | Generate is always a solid button and never a meter, and Stop is a separate control. Remove the Generate fill, the image-top bar, `Image 1 of 4 · 60%` and the mini bar. Show **one** status label in the utility row next to the selected preview: `Workflow 15%`, `Loading model…` or `Queued`. The detailed bars stay in Batch. | Progress and status |
+| 2 | Progress says something the data does not | Generate is always a solid button and never a meter, and Stop is a separate control. Remove the Generate fill, the image-top bar, `Image 1 of 4 · 60%` and the mini bar. Show **one** status label in the utility row next to the selected preview: `Workflow 15%` for the selected result only (r3: loading and queue stay in core's queue text). The detailed bars stay in Batch. | Progress and status |
 | 3 | Cut the fake carousel, keep batch swipe | Remove the two-card follow-finger carousel and the dots. Swipe now selects on release only, with the thresholds below. The counter shows the real navigable `n / total`, with **44px** previous/next buttons beside it. | Phone swipe |
 | 4 | Faint functional ink and real targets | Functional secondary ink is **`#92908d`** and active values are **`#f4f2ef`**. Focus is a **2px** solid peach outline at **2px** offset, and touch targets are **44×44px** or larger. `#5f5c58` is now used only for disabled controls. Edge hints and `+` get button semantics through JS, because size alone does not make them controls. Idle Interrupt is inert, with an **8px** gap to Generate. | Colour; States; Targets |
 | 5 | Redraw against the existing DOM | The desktop Generate and phone Server → Users screens are re-specified region by region, in source order, with file:line cites. These r1 drawings were dropped because they are not CSS on real markup: the shared History/top-tab toolbar, the curated four-key metadata strip, user avatars and the selected check, the merged password/time subtitle, the regrouped user buttons, and the queue chip moved to the top bar. | DOM region map |
@@ -74,7 +74,7 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 | Prompt (phone) | **16/22** (prevents iOS focus zoom) | 400 | `.small-window .alt_prompt_textbox`; also every `.small-window input, textarea, select` | `genpage.css:1619-1660` |
 | Controls (buttons, tabs, labels, list rows) | **13/18** | 500 (labels 400) | `.basic-button`, `.nav-link`, `.auto-input-name`, `.admin-user-manage-name` | `site.css:558-593`; `modern.css:90-127` |
 | Metadata | **12/16** | 400; key in `#92908d`, value in `#f4f2ef` | `.current-image-data .param_view_block`, `.param_view_name` | `modern.css:317-326`; markup `js/genpage/helpers/metadatahelpers.js:261-263` |
-| Phone nav label | **11/14** | 500 | `body.small-window > #toptablist .nav-link` | `src/Pages/Text2Image.cshtml:51-67` |
+| Phone nav label | **11/13**, up to two lines | 500 | `body.cd-nav-visible > #toptablist .nav-link` | `src/Pages/Text2Image.cshtml:51-67` |
 | Section label (Roles, Users) | 13/18 | 600, `#92908d`, no caps | `.manage-users-left-title` (replaces 1.5rem) | `genpage.css:2292-2295` |
 | Detail title (User: name) | 20/26 | 600 | `.admin-user-right-titlebar` (replaces 1.5rem) | `genpage.css:2296-2305` |
 
@@ -125,12 +125,10 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 
 ## Progress and status
 
-- **One label.** A single status string is shown next to the selected preview, in the utility row (below). It is rendered as `#current_image::after { content: attr(data-cd-status) }`, so it survives core's rebuild of the extras wrapper (`js/genpage/gentab/currentimagehandler.js:1082-1084`). JS sets `data-cd-status` to one of:
+- **One label.** A single status string is shown next to the selected preview, in the utility row (below). It is one real `<span class="cd-status" role="status">` in that row (r3; the `data-cd-status` attribute and generated content were removed), re-attached if core rebuilds the extras wrapper (`js/genpage/gentab/currentimagehandler.js:1082-1084`). It shows:
   - `Workflow 15%`: the selected image is a tracked preview. The number comes from that block's `.image-preview-progress-overall` width, which core writes at `js/genpage/helpers/generatehandler.js:253-258`. The block is matched by `data-batch_id` against `#current_image_img.dataset.batch_id` (`currentimagehandler.js:1080`). This is workflow progress for that one result, **not** a fraction of the batch.
-  - `Loading model…`: `num_models_loading > 0` and the tracked result has no percentage yet (`js/genpage/main.js:59-76`).
-  - `Queued`: `num_backends_waiting > 0` and nothing is live.
-  - *(empty)*: nothing running.
-- **No backend** is not a progress state. It disables Generate and shows the error state (see Validation).
+  - *(empty)*: anything else. Model loading and queue state are global, not about the selected result, so they stay in core's aggregate queue text (`main.js:59-93`) (r3).
+- **No backend** is not a progress state, and not an availability signal either (error severity covers partial failures and version mismatches, `main.js:126-164`). Generate and Options keep their normal look and core behaviour in every state (r3).
 - **Generate is never a meter.** There is no fill, no percentage on the button and no glow.
 - **Queue text** stays in place in `#num_jobs_span` (`GenerateTab.cshtml:163`, text from `main.js:86-93`), at 12/16 in `#92908d`, with no chip and no pulse. It does **not** move to the top bar.
 - **Detailed bars** stay on Batch tiles only (`genpage.css:1908-1939`). Move them from `top: calc(10rem - 7px)` to the tile bottom: overall `#f4f2ef`, current `#92908d`, 2px each.
@@ -143,41 +141,36 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 
 ## Phone geometry contract (item 1)
 
-Core facts that the contract relies on:
-
-- `body.small-window` is a flex column with `#toptablist` first (`genpage.css:9-20`).
-- The stage height is `viewH − rootTop − peek` (`layout.js:725-748`).
-- The peek is `#bottom_info_bar` + the **bounding height of `#bottombartabcollection`** + 4 (`layout.js:449-457`).
-- `#t2i_bottom_bar` is fixed to `bottom: 0` (`genpage.css:2854-2866`).
-- The keyboard path hides the peek and pins the prompt (`layout.js:197-218`; `genpage.css:2838-2847`).
+Opt-in (`localStorage` `calm_dark_bottom_nav`, off by default) and active only in **Mobile layout mode** (`body.small-window`), which follows the viewport (< 768px) unless the user forces Mobile or Desktop (`layout.js:151,664-675`). calm-dark.js derives **one** state, `body.cd-nav-visible` = nav opted in ∧ `small-window` ∧ no open library sheet ∧ no `mobile-keyboard-open` ∧ no focused text entry (text-like `input`, `textarea`; **not** `select`). That class alone drives placement, the reservation and the Save footer offset, so they can never disagree (r3).
 
 | Rule | CSS | Why it is safe |
 |---|---|---|
-| Nav height token | `:root { --cd-nav-h: calc(56px + env(safe-area-inset-bottom)); }` | Defined once and read in two mutually exclusive places (below) |
-| Nav placement | `body.small-window > #toptablist { position: fixed; left: 0; right: 0; bottom: 0; height: var(--cd-nav-h); padding-bottom: env(safe-area-inset-bottom); z-index: 33; transform: none !important; margin: 0 !important; }` | Out of flow, so `rootTop` drops to the top of the tab content. Core's collapse transform (`genpage.css:18-19`) is neutralised and its drags become no-ops (`layout.js:1063-1064`) |
-| Drop Quick Tools spacer | `body.small-window > #toptablist > .nav-item.ms-auto { display: none; }` | `Text2Image.cshtml:68-70` is an invisible placeholder tab |
-| Keep native tabs | Use the same `<li data-requiredpermission>` items (`Text2Image.cshtml:52-67`), so tabs a user lacks permission for stay hidden, and extension tabs from `@WebServer.T2ITabHeader` (`:58`) are included | The nav is not rebuilt |
-| **Reservation on Generate** | `body.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection { padding-bottom: var(--cd-nav-h); }` | Core already counts this strip's bounding height in the peek (`layout.js:451-456`), so the stage shrinks and the fixed sheet grows by exactly the nav height. The nav covers that padding. No core method is overridden |
-| **Reservation elsewhere** | `body.small-window > .tab-content.tab-hundred > .tab-pane:not(#Text2Image) { box-sizing: border-box; padding-bottom: var(--cd-nav-h); }` | Simple, Utilities, User, Server and extension tabs (`Text2Image.cshtml:72-89`) |
-| Sheet open | `body.small-window.mobile-panel-bottom-open > #toptablist { display: none; }` | The full sheet (`layout.js:739-743`) owns the bottom; there is no double reservation |
-| IME open (Generate prompt) | `body.small-window.mobile-keyboard-open > #toptablist { display: none; }` | Core sets the peek to 0 and hides the bottom bar (`genpage.css:2845-2847`), so the padding rule is moot. The prompt pins above the keyboard (`genpage.css:2838-2844`) |
-| IME open (any other field, e.g. OAuth email, filters) | `body.small-window:has(:is(input, textarea, select):focus) > #toptablist { display: none; }` | Keeps the fixed nav from riding on the keyboard over the field |
-| Prompt under IME | `.small-window .alt_prompt_textbox { font: 400 16px/22px; max-height: calc(22px * 4 + 16px); overflow-y: auto; }`. The action row (`.alt-prompt-buttons-wrapper`, `GenerateTab.cshtml:115-119`) stays visible at 52px | Grid reorder below |
-| Dock order | `.small-window .alt_prompt_main_line { grid-template-areas: "boxes boxes" "add buttons"; }`. Buttons row: `+` 44 · token count · Interrupt 44 (8px gap) · Generate flex + options 44 | Replaces `genpage.css:1619-1630`. Core reads `altRegion.offsetHeight` (`layout.js:746-748`) |
-| Library affordance | The peek shows one 44px row: `#bottom_info_bar` (Model select + queue text, ellipsised) on the left and a 44px "Library" button on the right that calls core's `openMobilePanel('bottom')` (JS click → existing method). `#bottombartabcollection` tabs are hidden in the peek (`.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection .nav-item { display: none }`) but keep their padding | Removes the fake grab handle and the clipped tabs. Full tools stay inside the sheet |
-| Edge chips | `.mobile-edge-hint-left/-right` become 44×44 chips in the top corners (`top: 8px`). Left shows the icon plus "Params" (11/14); right shows the icon plus the batch count (JS sets text) | `genpage.css:2953-2990`; `layout.js:589-596` |
+| Nav height token | `:root { --cd-nav-h: calc(56px + env(safe-area-inset-bottom)); }` | Defined once |
+| Nav placement | `body.cd-nav-visible > #toptablist { position: fixed; bottom: 0; height: var(--cd-nav-h); z-index: 33; transform: none; margin: 0; overflow-x: auto }` | Out of flow, so `rootTop` drops to the top of the tab content. Plain declarations win by specificity over core's collapse transform (`genpage.css:14-19`); no `!important` |
+| Nav hidden | `body.cd-bottom-nav.small-window:not(.cd-nav-visible) > #toptablist { display: none; }` | Sheet open, IME open or text entry focused: the nav never rides on the keyboard or under the sheet |
+| Drop Quick Tools spacer | `#toptablist > .nav-item:has(> .nav-link:not([href]))` | Only core's href-less placeholder (`Text2Image.cshtml:68-70`); extension tabs using `.ms-auto` keep their place |
+| Keep native tabs | The same `<li data-requiredpermission>` items (`Text2Image.cshtml:52-67`); permission-hidden tabs carry inline `display:none` (`permissions.js:27-38`) | The nav is not rebuilt |
+| Labels | Icon line (20px ligature, `content: "x" / ""` so it has no accessible name) + label clamped to two lines at 11/13, `overflow-wrap: anywhere`; the link text stays the full accessible name | "Comfy Workflow" wraps instead of clipping |
+| Focus | `.nav-tabs .nav-link:focus-visible { outline-offset: -4px }` on every clipped strip | The ring sits inside the 56px box |
+| **Reservation on Generate** | `body.cd-nav-visible #bottombartabcollection { padding-bottom: var(--cd-nav-h); }` | Core already counts this strip's bounding height in the peek (`layout.js:449-457`); no core method is overridden |
+| **Reservation elsewhere** | `body.cd-nav-visible > .tab-content > .tab-pane:not(#Text2Image) { padding-bottom: var(--cd-nav-h); }` | Simple, Utilities, User, Server and extension tabs |
+| Save footer | `body.cd-nav-visible .settings_submit_confirmer { bottom: var(--cd-nav-h); }` | Same state as the nav |
+| Prompt under IME | `.small-window .alt_prompt_textbox { font: 400 16px/22px; max-height: calc(22px * 4 + 16px); overflow-y: auto; }` | The action row stays visible at 52px |
+| Dock order | `.small-window .alt_prompt_main_line { grid-template-areas: "boxes boxes boxes" "add count buttons"; }` | Replaces `genpage.css:1619-1630`. Core reads `altRegion.offsetHeight` (`layout.js:746-748`) |
+| Library affordance | Collapsed peek = one 44px row: Model select + queue text, ellipsised, and a 44px "Library" button calling core's `openMobilePanel('bottom')`. Library tabs and the Presets/LoRAs wrappers (`#current_presets_wrapper`, `#current_loras_wrapper`; core writes inline display at `presets.js:419`, `loras.js:256`) are hidden while collapsed and live in the open sheet | Full tools stay inside the sheet |
+| Edge chips | `.mobile-edge-hint-left/-right` become 44px chips in the top corners. JS keeps core's glyph nodes (`aria-hidden`), adds the "Params"/"Batch n" label and button semantics, and restores the original nodes and attributes on exit | `genpage.css:2953-2990`; `layout.js:589-596` |
 
-**Known risk (test on device):** a touch that starts on a nav link within the bottom 24px can still begin core's bottom-sheet gesture, because `layout.js:507` uses `startY > height − 24` even for scrollable targets, and `:1052` does not exclude `A`. Opening the library from that swipe is tolerable. If it isn't, add `touch-action: none` to the nav. **Test matrix:** open and close both prompt fields and the OAuth field; the sheet scrim; rotation; a short viewport (≤ 640px); iOS Safari and Android Chrome, with gesture nav and with 3-button nav.
+**Gesture boundary:** while the nav is visible, a `touchstart` on it stops propagation, so core's document-level panel/top-bar handler (`layout.js:1041-1064`) never sees nav touches; horizontal scrolling and native clicks are untouched. In 412×915 emulation a vertical drag starting 10px above the bottom on a nav link no longer opens the sheet. **Remaining risk (test on the owner's phone before any default-on):** OS gesture-nav edges, iOS Safari's toolbar, real IME resize timing, and short viewports (≤ 640px) were not exercised on hardware.
 
 ## Phone swipe (item 3)
 
-Release-to-select only, using a passive `touchstart`/`touchend` on `#current_image`:
+Release-to-select only, using passive `touchstart`/`touchmove`/`touchend` on `#current_image` (AbortController-owned, removed on theme exit):
 
-- **Act** only when `genTabLayout.isSmallWindow && genTabLayout.areAllMobilePanelsShut()` (`layout.js:236-238`) and the body has neither `.mobile-keyboard-open` nor `.modal-open`.
-- **Start zone:** the start X must be in the centre two-thirds (`w/6 < x < 5w/6`; about 69px per side at 412px). The outer sixths belong to core (`layout.js:501-506,1116-1121`). OS edge-back is left alone.
-- **Commit:** `|dx| ≥ 48px` and `|dx| ≥ 1.5 × |dy|`. Then call `shiftToNextImagePreview(dx < 0)`.
-- **Cancel:** on multitouch, if an overlay opens mid-gesture, or if the keyboard opens.
-- **Click suppression:** only after a committed change, suppress the click that follows, so that full view (`currentimagehandler.js:1081`) doesn't open. Never call `preventDefault` on `touchstart`. There is no follow-finger transform and no second media node.
+- **Act** only when `genTabLayout.isSmallWindow && genTabLayout.areAllMobilePanelsShut()` (`layout.js:236-238`) and the body has none of the panel-open, `.mobile-keyboard-open` or `.modal-open` classes.
+- **Start zone:** the touch must start **on the selected media** (`#current_image_img`; on a video, above its 56px control strip) and in the centre two-thirds (`w/6 < x < 5w/6`). The outer sixths belong to core (`layout.js:501-506,1116-1121`).
+- **Tracking:** the touch identifier is recorded; a second contact, or any panel/IME/modal class change mid-gesture, cancels.
+- **Commit:** `|dx| ≥ 48px` and `|dx| ≥ 1.5 × |dy|` on the tracked finger. Then call `shiftToNextImagePreview(dx < 0)`.
+- **Click suppression:** only after a committed change, and only **one** click within 400ms, within 24px of the release point, on the media, so that full view (`currentimagehandler.js:1081`) doesn't open. Any other click clears it; teardown clears it. Never call `preventDefault` on `touchstart`.
 - **Counter:** `n / total` uses the same list core navigates. For the batch, that is `.image-block-img-inner` not inside `.image-block-placeholder` (`currentimagehandler.js:788-789`). When `batch_id == 'history'`, it is the history siblings (`:750-755`). If the current image isn't in the list, the counter is hidden. There are no dots.
 
 ## DOM region map (item 5)

@@ -22,16 +22,17 @@ Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The th
 
 ## Phone bottom navigation
 
-With Calm Dark active, the phone layout can move SwarmUI's own top tabs (including extension tabs, and still hiding any tab you lack permission for) into a 56px bar at the bottom of the screen, with an icon and a short label each. It is off by default. To turn it on, open **User → Generate Tab Layout** on the phone and tick **Phone bottom navigation (Calm Dark)**. The setting is saved in that browser only (`localStorage` key `calm_dark_bottom_nav`), so desktop and other devices are unaffected.
+With Calm Dark active, **Mobile layout mode** (SwarmUI's own: automatic below 768px wide, or forced under **User → Generate Tab Layout**) can move SwarmUI's own top tabs (including extension tabs, and still hiding any tab you lack permission for) into a 56px bar at the bottom of the screen, with an icon and a label of up to two lines each. It is off by default and has only been tested in browser emulation, not yet on a real phone. To turn it on, open **User → Generate Tab Layout** on the device and tick **Phone bottom navigation (Calm Dark)**. The setting is saved in that browser only (`localStorage` key `calm_dark_bottom_nav`), so desktop and other devices are unaffected.
 
-When the bar is on, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet), and the bar hides while the keyboard is open or the library sheet is up.
+When the bar is on, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet; Presets and LoRAs show in the sheet), and the bar hides while the keyboard is open, a text field is focused or the library sheet is up.
 
-## What Calm Dark adds on phones
+## What Calm Dark adds in Mobile layout mode
 
-- A status label under the selected image: `Workflow 15%`, `Loading model…` or `Queued`. It reports the selected result only, never a batch fraction, and Generate stays a solid button while it runs.
-- Release-to-select swipe on the image: swipe left or right in the middle two-thirds of the screen to step through the batch or history. The outer sixths stay with SwarmUI's own panel gestures.
+- A status label under the selected image: `Workflow 15%` while the selected result is generating. It reports only that result's tracked progress; model loading and the queue stay in SwarmUI's own queue display.
+- Release-to-select swipe on the image: start a left or right swipe on the image itself to step through the batch or history. The outer sixths of the screen stay with SwarmUI's own panel gestures.
 - `n / total` with previous and next buttons under the image.
 - Labelled **Params** and **Batch** chips in place of the bare edge arrows, with button semantics for keyboards and screen readers.
+- The idle Stop button is disabled (not just greyed) while nothing is running; it is re-enabled when you leave the theme.
 
 ## Structural changes and upstream candidates
 
