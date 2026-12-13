@@ -1,102 +1,256 @@
-# Calm Dark: design tokens → SwarmUI hooks
+# Calm Dark: decision spec (revision 2)
 
-This file goes with `design/mockup.html`. Every visual decision in the mockup is listed here with the SwarmUI variable or selector that a theme would override.
+This file is the build spec for the Calm Dark theme. Design iteration now happens in the live SwarmUI install, so **this file is the authority, not `design/mockup.html`**. The mockup is still the r1 board and has not been updated. Where the two disagree, this file wins.
 
-- **Theme registration:** register an extension theme with `Program.Web.RegisterTheme(new("calm_dark", "Calm Dark", ["css/themes/modern.css", "css/themes/modern_dark.css", "ExtensionFile/MobilePass/Assets/calm-dark.css"], true))`. See `src/Core/WebServer.cs:96-108`, the built-in example at `:114`, and `docs/Making Extensions.md:42-49`.
-- **Load order:** the extension's structural CSS loads before theme sheets (`src/Pages/Shared/_Layout.cshtml:7-30`). The theme sheet loads last and wins ties.
-- **File references:** paths are relative to `src/wwwroot/` unless they start with `src/`. All line numbers are against SwarmUI v0.9.8.4 (`a62f90db`), the same pin as the hooks inventory in `.scratch/agents/mobile-pass/summary.md`.
+- **Theme registration:** `Program.Web.RegisterTheme(new("calm_dark", "Calm Dark", ["css/themes/modern.css", "css/themes/modern_dark.css", "ExtensionFile/MobilePass/Assets/calm-dark.css"], true))`. See `src/Core/WebServer.cs:96-108`, the built-in example at `:114`, and `docs/Making Extensions.md:42-49`.
+- **Load order:** the extension's structural CSS loads before the theme sheets (`src/Pages/Shared/_Layout.cshtml:7-30`). The theme sheet loads last and wins ties.
+- **Paths and pin:** paths are relative to `src/wwwroot/` unless they start with `src/`. All line numbers are against SwarmUI v0.9.8.4 (`a62f90d`).
+- **Legend:** **CSS** means theme CSS only. **JS** means a small extension script that only adds classes, attributes or listeners to core markup; it never replaces core markup. **Fix** marks a gap in Modern Dark that this theme fills.
 
-**Legend:** **CSS** means theme CSS only. **CSS+JS** needs a small piece of extension JS. **Fix** marks a gap in Modern Dark that this theme fills.
+---
+
+## Revision 2: what changed and why
+
+The numbers refer to items in the adversarial critique (`.scratch/agents/design-critique/critique.md`). All eight items and the preserve list were accepted.
+
+| # | Critique item | Decision in r2 | Section |
+|---|---|---|---|
+| 1 | The bottom nav and the keyboard must share one geometry contract | The native `#toptablist` becomes a fixed bottom nav of **56px + `env(safe-area-inset-bottom)`**, and the Quick Tools spacer is dropped. On Generate, that height is reserved once, as bottom padding on `#bottombartabcollection`. Core already counts that strip in `getMobileBottomPeekPx()`, so the stage, sheet and gesture maths stay core's. On every other tab, it is reserved once, as bottom padding on the tab pane. There is no `getViewportHeight` override. When the IME is open, the nav and peek are hidden, the prompt is pinned with core's pin, the prompt is a scrollable **16px** field, and the **52px** action row stays visible. | Phone geometry contract |
+| 2 | Progress says something the data does not | Generate is always a solid button and never a meter, and Stop is a separate control. Remove the Generate fill, the image-top bar, `Image 1 of 4 · 60%` and the mini bar. Show **one** status label in the utility row next to the selected preview: `Workflow 15%`, `Loading model…` or `Queued`. The detailed bars stay in Batch. | Progress and status |
+| 3 | Cut the fake carousel, keep batch swipe | Remove the two-card follow-finger carousel and the dots. Swipe now selects on release only, with the thresholds below. The counter shows the real navigable `n / total`, with **44px** previous/next buttons beside it. | Phone swipe |
+| 4 | Faint functional ink and real targets | Functional secondary ink is **`#92908d`** and active values are **`#f4f2ef`**. Focus is a **2px** solid peach outline at **2px** offset, and touch targets are **44×44px** or larger. `#5f5c58` is now used only for disabled controls. Edge hints and `+` get button semantics through JS, because size alone does not make them controls. Idle Interrupt is inert, with an **8px** gap to Generate. | Colour; States; Targets |
+| 5 | Redraw against the existing DOM | The desktop Generate and phone Server → Users screens are re-specified region by region, in source order, with file:line cites. These r1 drawings were dropped because they are not CSS on real markup: the shared History/top-tab toolbar, the curated four-key metadata strip, user avatars and the selected check, the merged password/time subtitle, the regrouped user buttons, and the queue chip moved to the top bar. | DOM region map |
+| 6 | Make the image win without a flattering crop | The image uses `object-fit: contain` at its real aspect ratio, with no `7 / 9` or `3:2` box. It gets a **4px** radius, a **1px `#34343a`** matte and no shadow. The counter and status move off the pixels into a **28px** neutral utility row. The desktop History default drops to **176px**, inside the 160–180px range. Validate against the hostile fixture list. | Image stage; Validation |
+| 7 | Flatten the nesting | Panels use a **4px** radius and controls and the dock **6px**. Card-in-card groups become one **1px** divider. Spacing is **4 / 8 / 16**, and image utility, dock and stage share one **16px** gutter. On the phone, one **44px** library affordance opens the real sheet, and there is no fake grab handle. | Shape and space |
+| 8 | Give peach and type a job | Solid peach appears only on Generate. A thin peach line is used only for focus and the current selection. Queue, slider fill, tab backgrounds and nav selection are neutral. The gradient logo, CTA glow, shimmer, pulsing dot and fake caret are gone. Type is **15/22** prompt (**16/22** on phone), **13/18** controls, **12/16** metadata and **11/14** short phone nav labels. | Colour; Type |
+| Preserve | Neutral untinted stage and warm accent; right-biased split Generate with a 44px options segment; outline (not flood) on the selected thumbnail; distinct starred state; co-located prompts; metadata in reach; distinct destructive actions; real Results/Batch/History and native permission-aware tabs | All kept. Each is restated as a rule below. | Throughout |
+| Artwork | Hostile fixtures, plus empty and error states | Not rendered as static frames, because the owner moved iteration to live. They are kept as the acceptance checklist for the live install. | Validation |
+
+---
 
 ## Colour
+
+Contrast ratios marked † come from the critique's measurements. Everything else is a target to check in the live install.
 
 | Token | Value | Overrides | Cite | Needs |
 |---|---|---|---|---|
 | Canvas / image stage | `#0b0b0d` | `--background` | `css/themes/modern_dark.css:10` | CSS |
-| Panel surface | `#131316` | `--background-panel` (nav, sidebar, batch, bottom bar, browser panes) | `modern_dark.css:16`; consumers `css/themes/modern.css:54-57` | CSS |
-| Inset group surface | `rgba(255,255,255,.025)` | `--background-panel-subtle` (open input groups) | `modern_dark.css:17`; `modern.css:204-209` | CSS |
-| Raised surface (dock, cards, list rows) | `#1b1b1f` | `--background-soft`, `--background-gray` | `modern_dark.css:2-3`; user rows `css/genpage.css:2273-2284` | CSS |
-| Pressed / active pill | `#24242a` | new `--cd-surface-3` | n/a | CSS |
-| Hairline | `rgba(255,255,255,.06)` | `--light-border`, `--shadow` | `modern_dark.css:5-6` | CSS |
-| Strong line / field border | `rgba(255,255,255,.10)` | `--border-color`; `--button-border` at `.08` | `modern_dark.css:19`; `modern.css:16` | CSS |
-| Ink: strong | `#f4f2ef` | `--text-strong` | `modern_dark.css:12` | CSS |
+| Panel surface | `#131316` | `--background-panel` | `modern_dark.css:16`; consumers `css/themes/modern.css:54-57` | CSS |
+| Group surface | **none** (transparent); groups are separated by a divider, not a card | `--background-panel-subtle: transparent` | `modern_dark.css:17`; `modern.css:204-209` | CSS |
+| Raised (dock, list rows, menus) | `#1b1b1f` | `--background-soft`, `--background-gray` | `modern_dark.css:2-3`; `css/genpage.css:2273-2284` | CSS |
+| Pressed | `#24242a` | new `--cd-surface-3` | — | CSS |
+| Opaque utility surface (only when an overlay on pixels can't be avoided) | `#151519` | new `--cd-utility` | — | CSS |
+| Hairline / group divider | `rgba(255,255,255,.06)` | `--light-border`, `--shadow` | `modern_dark.css:5-6` | CSS |
+| Field border | `rgba(255,255,255,.10)` | `--border-color`; `--button-border` at `.08` | `modern_dark.css:19`; `modern.css:16` | CSS |
+| Image matte | `#34343a`, 1px | new `--cd-matte` | — | CSS |
+| Ink: values, titles, prompt text | **`#f4f2ef`** | `--text-strong` | `modern_dark.css:12` | CSS |
 | Ink: body | `#d9d6d1` | `--text` | `modern_dark.css:11` | CSS |
 | Ink: active tab | `var(--text-strong)` | `--text-color`, which Modern Dark never defines | used at `modern.css:115-118` | CSS · **Fix** |
-| Ink: soft | `#8e8a85` (5.4:1 on panel) | `--text-soft` | `modern_dark.css:9` | CSS |
-| Ink: faint (placeholder, disabled) | `#5f5c58` | new `--cd-text-faint`; also `--button-foreground-disabled` | `modern_dark.css:8` | CSS |
-| Accent | `#e8956b` | `--emphasis`. This cascades into `--qbutton`, `--box-selected-*`, the progress bar, splitter hover, and checkbox `accent-color` | `modern_dark.css:13`; `modern.css:31-35,159-161`; `genpage.css:1929`; `site.css:342-344` | CSS |
-| Accent (Generate fill) | `#e8956b` | `--emphasis-soft`, set equal to the accent so Generate is solid | `modern_dark.css:14`; consumer `modern.css:382-392` | CSS |
-| Text on accent | `#1c110b` (8.5:1) | `--emphasis-text` (also `.btn-primary`, user-row hover) | `modern_dark.css:18`; `site.css:579-582`; `genpage.css:2285-2288` | CSS |
-| Accent hover / press | `#f0a782` / `#d6845b` | new `--cd-accent-hover` / `--cd-accent-press`, applied to `#alt_generate_button:hover` | replaces `modern.css:394-398` | CSS |
-| Accent tint (selection, active nav) | `rgba(232,149,107,.13)` | new `--cd-accent-tint` | n/a | CSS |
-| Button fill / text | `#202024` / `#e9e6e2` | `--button-background`, `--button-text` | `modern_dark.css:15,20` | CSS |
-| Button hover | `#2a2a30` | `--button-background-hover`. Upstream sets this with `!important`, so the theme must also use `!important` | `modern.css:29` | CSS |
-| Button depth | inset 1px highlight + 1px drop | `--button-shadow`, which Modern Dark never defines | used at `modern.css:43-48,246` | CSS · **Fix** |
-| Danger (Interrupt, Delete) | red at 12% / 22% fill, `#f19a90` text | `--danger-button-background(-hover)`, `--danger-button-foreground(-hover)`, `--danger-button-border` | `modern.css:19-23`; consumers `genpage.css:61-78` | CSS |
-| Interrupt idle | transparent, faint | `.interrupt-button-none`; core toggles it in `js/genpage/main.js:80` | `genpage.css:71-74` | CSS |
-| Step-progress bar | `#e9e6e2` (ink, not neon) | `--green` | `modern.css:18`; consumer `genpage.css:1931-1939` | CSS |
+| Ink: functional secondary (NEG label, token counts, filter hints, metadata keys, inactive tabs, nav labels) | **`#92908d`** (5.39:1 on the dock †) | `--text-soft` | `modern_dark.css:9` | CSS |
+| Ink: disabled only | `#5f5c58` (2.58:1 on the dock †, so it is **never** used for live controls) | `--button-foreground-disabled`, new `--cd-text-disabled` | `modern_dark.css:8` | CSS |
+| Accent (Generate fill, focus, current selection) | `#e8956b` | `--emphasis`, `--emphasis-soft` (set equal so Generate is solid) | `modern_dark.css:13-14`; consumer `modern.css:382-392` | CSS |
+| Text on accent | `#1c110b` | `--emphasis-text` | `modern_dark.css:18`; `site.css:579-582` | CSS |
+| Accent hover / press | `#f0a782` / `#d6845b` | new `--cd-accent-hover` / `--cd-accent-press` on `#alt_generate_button` and `#alt_center_button` | replaces `modern.css:394-398` | CSS |
+| Accent tint | **removed** (r1 used it for nav, list selection and the queue) | — | — | — |
+| Button fill / text / hover | `#202024` / `#e9e6e2` / `#2a2a30` | `--button-background`, `--button-text`, `--button-background-hover` (needs `!important`, as upstream) | `modern_dark.css:15,20`; `modern.css:29` | CSS |
+| Button depth | none (flat); state is carried by fill | `--button-shadow: none`, which Modern Dark never defines | used at `modern.css:43-48,246` | CSS · **Fix** |
+| Danger (live Interrupt, Delete) | red fill at 12% / 22% hover, `#f19a90` text, border at 28% | `--danger-button-*` | `modern.css:19-23`; `genpage.css:61-78` | CSS |
+| Interrupt idle | transparent, `#5f5c58` glyph, `pointer-events: none` (genuinely disabled) | `.interrupt-button-none` | `genpage.css:71-74`; toggled at `js/genpage/main.js:80` | CSS |
+| Slider | track `#26262c`, **fill `#d9d6d1`** (neutral), thumb `#f4f2ef` | `--range-track-color`, `--range-value-color`, `--range-thumb-color` | `modern_dark.css:21-22`; `site.css:1-14` | CSS |
+| Batch tile bars | overall `#f4f2ef`, current step `#92908d` (both neutral) | `.image-preview-progress-overall` background; `--green` | `genpage.css:1922-1939`; `modern.css:18` | CSS |
 | Star | `#f2c46d` | `--star` | `site.css:22` | CSS |
-| Slider | track `#26262c`, fill accent, thumb `#f4f2ef` | `--range-track-color`, `--range-value-color`, `--range-thumb-color`, `--range-thumb-width/height` | `modern_dark.css:21-22`; `site.css:1-14,1145-1197` | CSS |
-| Texture | none | `--noise-image: none` | `modern.css:36` | CSS |
+| Texture, glow, gradient, shimmer | none | `--noise-image: none`; no `box-shadow` glow on Generate; no logo gradient | `modern.css:36` | CSS |
 | Scrollbar | `rgba(255,255,255,.12)` | `--scrollbar` | `modern.css:40` | CSS |
 
-## Shape, space, depth, motion
-
-| Token | Value | Applies to (selector) | Cite | Needs |
-|---|---|---|---|---|
-| Panel gap | `6px` | `--panel-gap`; the splitters use the canvas colour, with an accent line on hover | `modern.css:39,155-171` | CSS |
-| Panel radius | `12px` | `#currentimagecontent, #inputsidebartab_content, #rightsidebarcontent, #t2i_bottom_bar` | `modern.css:54-57` | CSS |
-| Card / dock radius | `16px` desktop, `20px` phone | `.alt_prompt_region` (as the dock card); `.input-group-open .input-group-content` | `modern.css:204-209,342-358` | CSS |
-| Image radius + shadow | `10px`; `0 24px 60px -20px #000c` | `#current_image img`, `.current_image_small #current_image_img` | `modern.css:291-305` | CSS |
-| Tile radius / states | `10px`; hover ring, current = 2px accent ring offset 2px | `.image-block`, `.image-block:hover`, `.image-block.image-block-current`. This replaces core's full-accent hover flood | `genpage.css:272-371`; `modern.css:496-505` | CSS |
-| Field | `8px` radius, canvas fill, focus = accent border + 3px 16% ring | `input[type=text]:focus, textarea:focus`; `#main_inputs_filter`; `.browser-header-bar input/select` | `site.css:345-348`; `modern.css:181-191,465-475` | CSS |
-| Focus ring | `0 0 0 2px bg, 0 0 0 4px accent@55%` | `:focus-visible` on `.basic-button`, `.nav-link`, `#alt_generate_button` | `site.css:558-593`; `modern.css:382-398` | CSS |
-| Tap target (phone) | ≥ 44px; Generate 52px | `.small-window .alt-prompt-buttons`, `.small-window .seed-button`, `.admin-user-manage-name` | `genpage.css:1639-1654`; `modern.css:405-410`; `genpage.css:2273-2284` | CSS |
-| Motion | 120ms hover, 200ms state, `cubic-bezier(.2,.7,.2,1)`; respects reduced motion | all of the above. Core panel slides stay at their own 0.28s | `genpage.css:2807,2942,3006-3014` | CSS |
+**Peach budget.** Solid peach fill appears on exactly one control: the Generate split button (`#alt_generate_button` + `#alt_center_button`). Thin peach appears in two places only: the 2px focus outline and the 2px current-selection marker (the batch/history tile ring and the selected user/role row). Peach is not used anywhere else, including sliders, switches, tabs, nav, the queue text, progress bars, checkboxes and splitter hover. Checkbox `accent-color` uses `--text` (`site.css:342-344`).
 
 ## Type
 
-| Token | Value | Hook | Cite | Needs |
+The family is Inter, which SwarmUI already ships. Extend the `font-family` rule from `modern.css:69-79` to `body` through `--bs-body-font-family` (`site.css:58-63`). Mono is `ui-monospace, "SF Mono", Menlo, Consolas, monospace` through `--font-monospace` (`site.css:15`), and is used for seeds and file paths only.
+
+| Role | Size / line | Weight | Hook | Cite |
 |---|---|---|---|---|
-| Family | Inter, which SwarmUI already ships | `@font-face 'Inter'`. Extend the `font-family` rule from the Quick Tools/nav/button list to `body` via `--bs-body-font-family` | `modern.css:1-4,69-79`; `site.css:58-63` | CSS |
-| Numerals | `font-feature-settings: "tnum"` | `.auto-input-*`, `.param_view_block`, token counts | `modern.css:283-289,317-326` | CSS |
-| Mono | `ui-monospace, SF Mono, …` | `--font-monospace` (upstream is Courier New) | `site.css:15` | CSS |
-| Scale | 28/600 · 20/600 · 15/600 · 14/400 · 13/500 · 12/400 · mono 12 | `.nav-tabs` (20px today → 13.5px), `.header-label` (15px), `.manage-users-left-title` (1.5rem → 13px caps label), `.admin-user-right-titlebar` | `modern.css:90-94,219-221`; `genpage.css:2289-2299` | CSS |
-| Phone bump | body 15, UI 14, inputs 16 (no iOS focus zoom) | `.small-window` scope | `genpage.css:9-13` | CSS |
-| Icons | Material Symbols Outlined (already loaded) | `::before` ligatures on nav links / edge hints | `modern.css:6-11,412-435` | CSS |
+| Prompt (desktop) | **15/22** | 400 | `.alt_prompt_textbox` | `modern.css:342-358` |
+| Prompt (phone) | **16/22** (prevents iOS focus zoom) | 400 | `.small-window .alt_prompt_textbox`; also every `.small-window input, textarea, select` | `genpage.css:1619-1660` |
+| Controls (buttons, tabs, labels, list rows) | **13/18** | 500 (labels 400) | `.basic-button`, `.nav-link`, `.auto-input-name`, `.admin-user-manage-name` | `site.css:558-593`; `modern.css:90-127` |
+| Metadata | **12/16** | 400; key in `#92908d`, value in `#f4f2ef` | `.current-image-data .param_view_block`, `.param_view_name` | `modern.css:317-326`; markup `js/genpage/helpers/metadatahelpers.js:261-263` |
+| Phone nav label | **11/14** | 500 | `body.small-window > #toptablist .nav-link` | `src/Pages/Text2Image.cshtml:51-67` |
+| Section label (Roles, Users) | 13/18 | 600, `#92908d`, no caps | `.manage-users-left-title` (replaces 1.5rem) | `genpage.css:2292-2295` |
+| Detail title (User: name) | 20/26 | 600 | `.admin-user-right-titlebar` (replaces 1.5rem) | `genpage.css:2296-2305` |
 
-## Screen-level pieces
+- **Figures:** `font-variant-numeric: tabular-nums` only where values align in a column: parameter value boxes (`.auto-input-*` number fields), the `n / total` counter and token counts. It is not set globally.
+- **Mono:** the seed value and paths in metadata. Seed is the `param_view_block` whose class contains the seed tag hash, so in practice style it by `:has(.param_view_name[title*="seed" i])`.
 
-| Piece in mockup | Hook | Cite | Needs |
+## Shape and space
+
+| Token | Value | Applies to | Cite |
 |---|---|---|---|
-| Desktop top tabs as quiet text, active = faint fill | `.nav-tabs .nav-link`, `.active`, `:hover` | `modern.css:90-127` | CSS |
-| Desktop queue chip in the top bar | `#num_jobs_span`. It lives in `#bottom_info_bar`, so restyling it in place is CSS-only. Moving it to the top bar needs `position:fixed` or a small JS move | `src/Pages/_Generate/GenerateTab.cshtml:163`; text from `js/genpage/main.js:60-66,86` | CSS (in place) / CSS+JS (moved) |
-| Parameter group switch | `.auto-symbol`, `.input-group-header-activated .auto-symbol` restyled as a 30×18 switch | `modern.css:239-269` | CSS |
-| Image stage without panel fill; meta + actions on one line | `#currentimagecontent` bg → canvas; `.current-image-data`, `.current-image-buttons` | `modern.css:54-57,317-340` | CSS |
-| Prompt dock card + solid Generate | `#alt_prompt_region`, `.alt_prompt_textbox` (drop the inset bevel), `#alt_generate_button`, `#alt_center_button` | `modern.css:342-398` | CSS |
-| Batch tiles: blurred live preview + shimmer, two progress bars | `.image-block-placeholder img`, `.image-preview-progress-overall/-current` (move from `top: 10rem` to the tile bottom) | `genpage.css:280-285,1908-1939` | CSS |
-| Library bar: underline tabs, model chip | `#bottombartabcollection`, `#bottom_info_bar`, `.browser-*` | `modern.css:452-479`; `genpage.css:2912-2934` | CSS |
-| Server → Users rows, selected tint, detail card | `.admin-user-manage-name`, `.manage-users-left/right`, `.manage-users-left-header` | `genpage.css:2251-2299`; `modern.css:533-535`. The stacking itself stays in `Assets/mobile-layout.css:31-49` | CSS |
-| Server sub-tabs as pills | `#servertablist .nav-link` | `Assets/mobile-layout.css:6-17` (scroll); `modern.css:90-127` | CSS |
-| Phone: Generate bottom-right under the thumb | reorder `.small-window .alt_prompt_main_line` grid areas to `"boxes boxes" "add buttons"`; `.alt-prompt-buttons` 52px | `genpage.css:1619-1654`. Core already reads `altRegion.offsetHeight` (`js/genpage/gentab/layout.js:746-748`) | CSS |
-| Phone: "Parameters" / batch chips (top corners) | restyle the core edge hints `.mobile-edge-hint-left/-right` (created at `layout.js:589-590`) and move them to the top corners | `genpage.css:2953-2990` | CSS for icon-only. **CSS+JS** for the translated "Parameters" label and the batch count |
-| Phone: Interrupt lights up only while running | `.interrupt-button-none` (core toggles it) | `genpage.css:71-74`; `main.js:80` | CSS |
+| Panel radius | **4px** (0 where a panel meets a screen edge on the phone) | `#inputsidebartab_content, #currentimagecontent, #rightsidebarcontent, #t2i_bottom_bar` | `modern.css:54-57` |
+| Control / dock radius | **6px** | `.basic-button`, inputs, selects, `#alt_prompt_region`, menus | `modern.css:342-358`; `site.css:558-593` |
+| Image radius | **4px**, plus a 1px `#34343a` matte (`outline: 1px solid var(--cd-matte); outline-offset: 0`) and **no shadow** | `#current_image_img`, `.image-block img` | `genpage.css:222-228`; `modern.css:291-305` |
+| Tile radius | 4px | `.image-block` | `genpage.css:272-371`; `modern.css:496-505` |
+| Group nesting | open parameter groups get **no** card. Use one 1px `--light-border` divider above each group header | `.input-group-open .input-group-content` (drop bg/border/radius) | `modern.css:204-209` |
+| Spacing: within a field group | **4px** (label ↔ control) | `.auto-input` internals | — |
+| Spacing: between fields | **8px** | `.auto-input + .auto-input` | — |
+| Spacing: between groups | **16px** | `.input-group + .input-group` | — |
+| Column gutter (desktop) | **16px**, shared by the image utility row, the metadata block, the dock and the stage edge | `#current_image` padding-inline, `#current-image-extras-wrapper`, `#alt_prompt_region` margin-inline | `genpage.css:206-217,242-248` |
+| Panel gap | 6px (native splitters keep their hit area) | `--panel-gap` | `modern.css:39,155-171` |
+| Elevation | none on surfaces. Menus/popovers only: `0 8px 24px -8px rgba(0,0,0,.6)` | `.sui-popover` | — |
+| Motion | 120ms hover, 200ms state, `cubic-bezier(.2,.7,.2,1)`; `prefers-reduced-motion` turns them off. Core panel slides stay at 0.28s. No looping animation anywhere (no pulse, shimmer or caret) | — | `genpage.css:2942` |
 
-## Pieces that need extension JS
+## States
 
-The risk ratings are relative to core's swipe-panel logic in `src/wwwroot/js/genpage/gentab/layout.js`. That code owns `touchstart`, `touchmove`, and `touchend` on `document` (`:959-1142`). It decides which panel a gesture opens in `getMobileGestureForTouch` (`:479-511`): the outer sixths of the width, the bottom sixth of the height, or within 24px of an edge inside scrollable content. It sizes the stage in `reapplyMobilePositions` (`:725-767`) from `getViewportHeight()` (`:192-194`) and the bottom peek (`:449-457`).
+| Control | Default | Hover | Pressed | Focus-visible | Disabled | Selected / live |
+|---|---|---|---|---|---|---|
+| Generate (`#alt_generate_button`) | solid `#e8956b`, `#1c110b` text | `#f0a782` | `#d6845b` | 2px `#e8956b` outline, 2px offset (offset gap shows canvas) | `#18181b` fill, `#5f5c58` text (no backend) | **Unchanged while generating.** It stays solid and tappable so you can queue more |
+| Options segment (`#alt_center_button`) | same as Generate, with a 1px `rgba(28,17,11,.18)` divider; **44px** wide | same | same | same | same | — |
+| Interrupt (`#alt_interrupt_button`) | idle: `.interrupt-button-none`, transparent, `#5f5c58`, inert | — | — | — | idle = disabled | live: danger fill, `#f19a90`, 44×44 (52 tall on phone), **8px** gap to Generate |
+| Secondary button (`.basic-button`) | `#202024` / `#e9e6e2` | `#2a2a30` | `#24242a` | outline as above | `#18181b` / `#5f5c58` | — |
+| Ghost / icon button | transparent, `#92908d` | `rgba(255,255,255,.05)`, `#f4f2ef` | `rgba(255,255,255,.08)` | outline | `#5f5c58` | — |
+| Text field / textarea | `#0b0b0d` fill, 1px `rgba(255,255,255,.06)` | border `.10` | — | border stays, plus 2px peach outline with 2px offset | `#5f5c58` text | invalid: 1px `rgba(229,98,88,.6)` |
+| Tab (`.nav-link`) | `#92908d` text, no fill | `#d9d6d1` | — | outline | — | active: `#f4f2ef` text plus a 2px `#f4f2ef` underline (**not** peach, not a filled pill) |
+| Phone nav item | icon plus short 11/14 label, both `#92908d` | — | `rgba(255,255,255,.06)` fill | outline | — | active: icon and label `#f4f2ef`, 2px `#f4f2ef` bar on top edge |
+| Image tile (`.image-block`) | 4px radius, 1px matte | matte goes to `rgba(255,255,255,.24)`, no lift | — | outline | — | current: 2px peach ring at 2px offset (`.image-block-current`). Starred: 8px `#f2c46d` dot top-right, which keeps it distinct from current |
+| Placeholder tile (`.image-block-placeholder`) | blurred preview with no shimmer; overall/current bars on the tile bottom | — | — | — | failed: greyscale, plus a "Failed" label in `#f19a90` | — |
+| User/role row (`.admin-user-manage-name`) | 48px row, `#d9d6d1` on transparent, 1px divider between rows | `rgba(255,255,255,.04)` fill (replaces the full-peach flood at `genpage.css:2285-2288`) | `#24242a` | outline | — | selected: 2px peach left marker plus `#f4f2ef` text. **This needs JS** (core exposes no selected state). The extension toggles `.cd-selected` from `clickUser`/`clickRole`. Never fake it with `:focus` |
+| Switch (`.auto-slider-toggle`, `.auto-symbol`) | track `#2b2b31`, knob `#92908d` | — | — | outline | `#5f5c58` | on: track `#d9d6d1`, knob `#0b0b0d` (neutral, **not** peach) |
 
-| # | Idea | What the JS does | Risk | Why |
-|---|---|---|---|---|
-| J1 | **Top tabs → bottom nav** | CSS: `body.small-window > #toptablist { order: 2 }` (body is already a flex column, `genpage.css:9-20`). Neutralise the collapse with `transform:none !important; margin-bottom:0 !important` (`genpage.css:18-19`). Lift the fixed bottom sheet with `#t2i_bottom_bar { bottom: var(--cd-nav-h) }` (`genpage.css:2854-2866`). Hide the nav when `.mobile-keyboard-open` is set. **JS:** shadow `genTabLayout.getViewportHeight = () => innerHeight - nav.offsetHeight` (instance at `layout.js:1396`), then call `reapplyPositions()` | **Medium** | This is the only idea that touches core geometry. It overrides a core method by name, so an upstream rename would silently break it. It also shifts the bottom-sixth gesture zone upward, which is the intended effect, so the sheet still opens from the peek. Topbar-collapse drags (`:1021-1029`, `:279-298`) still run but become no-ops. Swipes that start on the nav's bottom 24px could open the bottom sheet (`:507`), so the nav needs the `.mobile-layout-scrim`-style exclusion or `touch-action`. Needs on-device testing of the keyboard pin path (`:197-218`, `genpage.css:2838-2844`) |
-| J2 | **Swipe the hero image through the batch** | Passive `touchstart`/`touchend` on `#current_image`. It acts only when `genTabLayout.isSmallWindow && areAllMobilePanelsShut()`, the start X is inside `(w/6, 5w/6)`, the gesture is horizontal-dominant, and \|dx\| > `minSwipeDelta`. Then it calls `shiftToNextImagePreview(dx < 0)` (`js/genpage/gentab/currentimagehandler.js:742`). An optional follow-finger `transform` sits on the extension's own wrapper, and the synthetic click is suppressed so full-view doesn't open | **Low-medium** | Core ignores horizontal swipes in the middle two-thirds when all panels are shut (`:1108-1121`), so there is no double action. It must never `preventDefault` on `touchstart` and must leave the outer sixths alone. Vertical drags on the image still collapse the top bar in core (`:1063-1064`). Medium only if follow-finger is added, because it then competes with core's `touchmove` `preventDefault` paths |
-| J3 | **Generate-button progress fill + hero progress label** | A `MutationObserver` on `#current_image_batch` watches the `style` of `.image-preview-progress-overall/-current`, which `js/genpage/helpers/generatehandler.js:253-258` writes. It mirrors the values into `--cd-progress` and `data-cd-progress` on `#alt_generate_button` and `#current_image`, and toggles `body.cd-generating` | **Low** | Read-only, with no touch or geometry involvement. If the selectors change upstream, the effect falls back to the plain button |
-| J4 | **Edge-hint chip labels + batch count** | Sets translated text ("Parameters") and the `#current_image_batch` child count on `.mobile-edge-hint-left/-right`. Clicks still go through core | **Low** | Only text, and the elements are core's own (`layout.js:589-590`). The icon-only fallback is CSS-only |
+**Focus.** Every focusable element gets `:focus-visible { outline: 2px solid #e8956b; outline-offset: 2px; box-shadow: none; }`. This replaces the r1 ring at `site.css:558-593` and `modern.css:382-398`.
 
-**Not needed:** status colour on Interrupt, the switch styling, tile states, Server → Users, and the dock reorder are all CSS-only (see above).
+## Targets
+
+- **Touch (`.small-window`):** every named control is at least **44×44px**: buttons, tabs, nav items, list rows (48px), edge chips, the `+` attachment button, prev/next and the options segment. Phone Generate is **52px** tall, with a 44px options segment.
+- **Desktop pointer:** the dock Generate, options and Interrupt are 44px tall. Secondary and ghost buttons are at least 32px, which is above the WCAG 2.5.8 floor of 24px. *(This is a judgement call. The critique's 44px rule is applied in full to touch, and to the primary dock on desktop.)*
+- **Semantics (JS):** `.mobile-edge-hint-left/-right` (created at `js/genpage/gentab/layout.js:589-596`) and `#alt_text_add_button` (a `span` at `src/Pages/_Generate/GenerateTab.cshtml:103`) get `role="button"`, `tabindex="0"`, a translated `aria-label`, and Enter/Space → `click()`. Icon-only buttons keep their native translated names as `aria-label`.
+
+## Progress and status
+
+- **One label.** A single status string is shown next to the selected preview, in the utility row (below). It is rendered as `#current_image::after { content: attr(data-cd-status) }`, so it survives core's rebuild of the extras wrapper (`js/genpage/gentab/currentimagehandler.js:1082-1084`). JS sets `data-cd-status` to one of:
+  - `Workflow 15%`: the selected image is a tracked preview. The number comes from that block's `.image-preview-progress-overall` width, which core writes at `js/genpage/helpers/generatehandler.js:253-258`. The block is matched by `data-batch_id` against `#current_image_img.dataset.batch_id` (`currentimagehandler.js:1080`). This is workflow progress for that one result, **not** a fraction of the batch.
+  - `Loading model…`: `num_models_loading > 0` and the tracked result has no percentage yet (`js/genpage/main.js:59-76`).
+  - `Queued`: `num_backends_waiting > 0` and nothing is live.
+  - *(empty)*: nothing running.
+- **No backend** is not a progress state. It disables Generate and shows the error state (see Validation).
+- **Generate is never a meter.** There is no fill, no percentage on the button and no glow.
+- **Queue text** stays in place in `#num_jobs_span` (`GenerateTab.cshtml:163`, text from `main.js:86-93`), at 12/16 in `#92908d`, with no chip and no pulse. It does **not** move to the top bar.
+- **Detailed bars** stay on Batch tiles only (`genpage.css:1908-1939`). Move them from `top: calc(10rem - 7px)` to the tile bottom: overall `#f4f2ef`, current `#92908d`, 2px each.
+
+## Image stage
+
+- `#current_image_img` / `.current-image-img`: `object-fit: contain` at the native aspect ratio (`genpage.css:222-228`). Do not impose a box ratio. The core sizing in `alignImageDataFormat()` (`currentimagehandler.js:858-901`) still sets `max-width` / `max-height`, and the theme does not fight it. The image has a 4px radius, a 1px `#34343a` outline and no shadow. There is no tint or filter on a finished image.
+- **Utility row:** 28px tall, neutral, and **below** the pixels, never over them. It holds the `n / total` counter (phone), the status label and, on desktop, the `.current-image-buttons` row. If an overlay is ever unavoidable, it uses an opaque `#151519` background.
+- **Phone prev/next:** two 28px glyph boxes flank `n / total`, each with a **44×44** hit area made by a `::before` at `inset: -8px`. They call `shiftToNextImagePreview(false/true)` (`currentimagehandler.js:742`).
+
+## Phone geometry contract (item 1)
+
+Core facts that the contract relies on:
+
+- `body.small-window` is a flex column with `#toptablist` first (`genpage.css:9-20`).
+- The stage height is `viewH − rootTop − peek` (`layout.js:725-748`).
+- The peek is `#bottom_info_bar` + the **bounding height of `#bottombartabcollection`** + 4 (`layout.js:449-457`).
+- `#t2i_bottom_bar` is fixed to `bottom: 0` (`genpage.css:2854-2866`).
+- The keyboard path hides the peek and pins the prompt (`layout.js:197-218`; `genpage.css:2838-2847`).
+
+| Rule | CSS | Why it is safe |
+|---|---|---|
+| Nav height token | `:root { --cd-nav-h: calc(56px + env(safe-area-inset-bottom)); }` | Defined once and read in two mutually exclusive places (below) |
+| Nav placement | `body.small-window > #toptablist { position: fixed; left: 0; right: 0; bottom: 0; height: var(--cd-nav-h); padding-bottom: env(safe-area-inset-bottom); z-index: 33; transform: none !important; margin: 0 !important; }` | Out of flow, so `rootTop` drops to the top of the tab content. Core's collapse transform (`genpage.css:18-19`) is neutralised and its drags become no-ops (`layout.js:1063-1064`) |
+| Drop Quick Tools spacer | `body.small-window > #toptablist > .nav-item.ms-auto { display: none; }` | `Text2Image.cshtml:68-70` is an invisible placeholder tab |
+| Keep native tabs | Use the same `<li data-requiredpermission>` items (`Text2Image.cshtml:52-67`), so tabs a user lacks permission for stay hidden, and extension tabs from `@WebServer.T2ITabHeader` (`:58`) are included | The nav is not rebuilt |
+| **Reservation on Generate** | `body.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection { padding-bottom: var(--cd-nav-h); }` | Core already counts this strip's bounding height in the peek (`layout.js:451-456`), so the stage shrinks and the fixed sheet grows by exactly the nav height. The nav covers that padding. No core method is overridden |
+| **Reservation elsewhere** | `body.small-window > .tab-content.tab-hundred > .tab-pane:not(#Text2Image) { box-sizing: border-box; padding-bottom: var(--cd-nav-h); }` | Simple, Utilities, User, Server and extension tabs (`Text2Image.cshtml:72-89`) |
+| Sheet open | `body.small-window.mobile-panel-bottom-open > #toptablist { display: none; }` | The full sheet (`layout.js:739-743`) owns the bottom; there is no double reservation |
+| IME open (Generate prompt) | `body.small-window.mobile-keyboard-open > #toptablist { display: none; }` | Core sets the peek to 0 and hides the bottom bar (`genpage.css:2845-2847`), so the padding rule is moot. The prompt pins above the keyboard (`genpage.css:2838-2844`) |
+| IME open (any other field, e.g. OAuth email, filters) | `body.small-window:has(:is(input, textarea, select):focus) > #toptablist { display: none; }` | Keeps the fixed nav from riding on the keyboard over the field |
+| Prompt under IME | `.small-window .alt_prompt_textbox { font: 400 16px/22px; max-height: calc(22px * 4 + 16px); overflow-y: auto; }`. The action row (`.alt-prompt-buttons-wrapper`, `GenerateTab.cshtml:115-119`) stays visible at 52px | Grid reorder below |
+| Dock order | `.small-window .alt_prompt_main_line { grid-template-areas: "boxes boxes" "add buttons"; }`. Buttons row: `+` 44 · token count · Interrupt 44 (8px gap) · Generate flex + options 44 | Replaces `genpage.css:1619-1630`. Core reads `altRegion.offsetHeight` (`layout.js:746-748`) |
+| Library affordance | The peek shows one 44px row: `#bottom_info_bar` (Model select + queue text, ellipsised) on the left and a 44px "Library" button on the right that calls core's `openMobilePanel('bottom')` (JS click → existing method). `#bottombartabcollection` tabs are hidden in the peek (`.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection .nav-item { display: none }`) but keep their padding | Removes the fake grab handle and the clipped tabs. Full tools stay inside the sheet |
+| Edge chips | `.mobile-edge-hint-left/-right` become 44×44 chips in the top corners (`top: 8px`). Left shows the icon plus "Params" (11/14); right shows the icon plus the batch count (JS sets text) | `genpage.css:2953-2990`; `layout.js:589-596` |
+
+**Known risk (test on device):** a touch that starts on a nav link within the bottom 24px can still begin core's bottom-sheet gesture, because `layout.js:507` uses `startY > height − 24` even for scrollable targets, and `:1052` does not exclude `A`. Opening the library from that swipe is tolerable. If it isn't, add `touch-action: none` to the nav. **Test matrix:** open and close both prompt fields and the OAuth field; the sheet scrim; rotation; a short viewport (≤ 640px); iOS Safari and Android Chrome, with gesture nav and with 3-button nav.
+
+## Phone swipe (item 3)
+
+Release-to-select only, using a passive `touchstart`/`touchend` on `#current_image`:
+
+- **Act** only when `genTabLayout.isSmallWindow && genTabLayout.areAllMobilePanelsShut()` (`layout.js:236-238`) and the body has neither `.mobile-keyboard-open` nor `.modal-open`.
+- **Start zone:** the start X must be in the centre two-thirds (`w/6 < x < 5w/6`; about 69px per side at 412px). The outer sixths belong to core (`layout.js:501-506,1116-1121`). OS edge-back is left alone.
+- **Commit:** `|dx| ≥ 48px` and `|dx| ≥ 1.5 × |dy|`. Then call `shiftToNextImagePreview(dx < 0)`.
+- **Cancel:** on multitouch, if an overlay opens mid-gesture, or if the keyboard opens.
+- **Click suppression:** only after a committed change, suppress the click that follows, so that full view (`currentimagehandler.js:1081`) doesn't open. Never call `preventDefault` on `touchstart`. There is no follow-finger transform and no second media node.
+- **Counter:** `n / total` uses the same list core navigates. For the batch, that is `.image-block-img-inner` not inside `.image-block-placeholder` (`currentimagehandler.js:788-789`). When `batch_id == 'history'`, it is the history siblings (`:750-755`). If the current image isn't in the list, the counter is hidden. There are no dots.
+
+## DOM region map (item 5)
+
+### Desktop Generate, at 1440×900, in source order
+
+| # | Region (as it renders) | Real element | Cite | Treatment | Needs |
+|---|---|---|---|---|---|
+| D1 | Top tabs row | `ul#toptablist.nav-tabs` with `li[data-requiredpermission]` items; Quick Tools spacer `li.ms-auto` | `src/Pages/Text2Image.cshtml:51-71` | 13/18 text tabs, `#92908d`; active `#f4f2ef` with a 2px ink underline; no logo, no fill | CSS |
+| D2 | Quick Tools | `#quicktools-button.t2i-area-quicktools` (sits over the spacer) and `#popover_quicktools` | `src/Pages/_Generate/GenerateTab.cshtml:143-153` | Ghost button 32px, `#92908d` | CSS |
+| D3 | Left panel: parameters | `#input_sidebar` › `#inputsidebartab_content` › `#main_inputs_filter`, `#main_inputs_area`, `.advanced_input_checkbox`. The single-tab subnav is hidden by core | `GenerateTab.cshtml:5-28`; subnav hide `layout.js:713-715` | 4px panel. Groups are flat, with one 1px divider each. Spacing 4/8/16. Values `#f4f2ef`. Native width **28rem** is kept, and splitter `#t2i-top-split-bar` is resizable | CSS |
+| D4 | Stage | `#main_image_area` › `#current_image_wrapbox` › `#currentimagecontent` › `#current_image` | `GenerateTab.cshtml:29-46` | Canvas background, no panel fill, 16px gutter | CSS |
+| D5 | Image | `.current-image-img` / `#current_image_img` (+ `#welcome_message` when empty) | `GenerateTab.cshtml:37`; built at `currentimagehandler.js:1076-1081` | contain, 4px, 1px matte, no shadow | CSS |
+| D6 | Actions row (under the image at this width, since `.current_image_small` applies when the side space is under 30rem) | `#current-image-extras-wrapper` › `.current-image-buttons`: Use As Init · Edit Image · Star · Reuse Parameters · More ⮟ (user-configurable) | `currentimagehandler.js:1082-1084,1389-1396`; defaults `:942`; layout `:858-901` | 28px utility row: ghost 32px buttons in 13/18, wrapping. Star keeps `.button-starred-image` in `#f2c46d`. The status label sits at the row's start | CSS (+ JS for the status attribute) |
+| D7 | Metadata | `.current-image-data` › every `.param_view_block` (prompt, negative prompt, model, seed, steps, CFG, size, …) | `currentimagehandler.js:1394-1396`; `metadatahelpers.js:261-263` | **All** blocks, wrapping, 12/16: key `#92908d`, value `#f4f2ef`, seed in mono; `max-height` with scroll (`genpage.css:242-248`). There is no curated four-key strip; that would need metadata extraction | CSS |
+| D8 | Batch panel | `#current_image_batch_wrapper` › `.batch-gear-button` (⚙ popover: Clear Batch, auto-swap toggles) › `#current_image_batch` | `GenerateTab.cshtml:46-95` | 4px panel. The gear is a 32px ghost icon button in the panel's top-left. There is **no** invented "Batch · 8 images · Clear" header. Tiles follow States. Native width **21rem** is kept | CSS |
+| D9 | Prompt dock | `#alt_prompt_region` › `#alt_prompt_extra_area`, `.alt_prompt_main_line` (`+`, token counts, two textareas, buttons) | `GenerateTab.cshtml:96-121`; width set at `layout.js:784` | `#1b1b1f` dock, 6px radius, 1px `.10` border, no shadow. 16px gutter matches D4–D7. Prompt 15/22 `#f4f2ef`; negative 13/18 with a `#92908d` "Neg" label; token count 12/16 `#92908d`; Generate split at 44px; Interrupt with an 8px gap | CSS |
+| D10 | Mid splitter | `#t2i-mid-split-bar` | `GenerateTab.cshtml:156` | Canvas colour; 1px `#34343a` line on hover (not peach) | CSS |
+| D11 | Info bar | `#bottom_info_bar`: other info · **Model** select · presets · LoRAs · `#num_jobs_span` | `GenerateTab.cshtml:158-164` | 12/16 row. The Model select is a 6px field. The queue text stays here, in `#92908d` | CSS |
+| D12 | Library tabs | `#bottombartabcollection` (History … Tools) | `GenerateTab.cshtml:165-193` | 13/18 underline tabs, ink underline | CSS |
+| D13 | Library body | `#t2i_bottom_bar_content` › `#image_history.browser_container` › `.browser-folder-tree-container`, splitter, `.browser-fullcontent-container` › `.browser-header-bar` (refresh, up, depth, filter, format select) | `GenerateTab.cshtml:194-197`; built at `js/genpage/helpers/browsers.js:645-682` | History tools stay **inside** the browser header, and are not merged with the top tabs. Default height concept **176px**: on first load only, set `bottomSectionBarPos` from the theme's default if no `barspot_` value is stored. Otherwise the native `49vh` (`layout.js:818-827`) and splitter drag apply | CSS (+ JS for the 176px first-run default) |
+
+### Phone Server → Users, at 412×915, in source order
+
+Stacking comes from `Assets/mobile-layout.css:19-54`. Rows are built at `src/wwwroot/js/genpage/server/servertab.js:137-145` (users) and `:490-498` (roles). The detail is built at `:166-198`.
+
+| # | Region | Real element | Cite | Treatment | Needs |
+|---|---|---|---|---|---|
+| U1 | Server sub-tabs | `#servertablist .nav-link` (horizontal scroll already) | `Assets/mobile-layout.css:6-17` | 44px text tabs with an ink underline on the active tab. **Not pills** | CSS |
+| U2 | Filter | `#admin_user_filter` + `#admin_user_clear_input_icon` | `src/Pages/_Generate/ServerTab.cshtml:345-348` | 44px field at 16/22, `#92908d` placeholder; the clear icon gets a 44px hit area | CSS |
+| U3 | Roles header | `.manage-users-left-header` › `.manage-users-left-title` "Roles" + `.basic-button` "Add Role" | `ServerTab.cshtml:349-352` | Label 13/18 600 `#92908d`; button 44px | CSS |
+| U4 | Role list | `#manage_users_leftbox_content_rolelist` › `.admin-user-manage-name` | `ServerTab.cshtml:353`; `servertab.js:490-498` | 48px rows with 1px dividers on `#131316`, 4px group radius. No chevrons, no avatars | CSS |
+| U5 | Users header | `.manage-users-left-header` "Users" + "Add User" | `ServerTab.cshtml:354-357` | as U3; Add User is **44px** (was 36) | CSS |
+| U6 | User list | `#manage_users_leftbox_content_userlist` › `.admin-user-manage-name` | `ServerTab.cshtml:358`; `servertab.js:137-145` | as U4. Selected row gets the 2px peach left marker (JS `.cd-selected`) | CSS + JS |
+| U7 | Splitter | `#manage_users_splitbar` | `ServerTab.cshtml:360` | hidden (already) | CSS |
+| U8 | Detail title | `.admin-user-right-titlebar` "User: **name**" | `servertab.js:176` | 20/26 600; drop the dashed name border (`genpage.css:2301-2305`) | CSS |
+| U9 | Delete / Impersonate (or the "This is you!" notice) | two `.basic-button` in source order: **Delete User**, then **Impersonate User** | `servertab.js:177` | Each is 44px and they wrap. Delete uses the danger style through `[onclick*="deleteUser"]`. Order is unchanged | CSS |
+| U10 | Change password + "Password was set by: **Admin**" | `.basic-button` + text + `.password-set-by-field` | `servertab.js:178-179` | Button 44px; the text wraps below it at 12/16 `#92908d`. Not merged with the time line | CSS |
+| U11 | OAuth email | text + `input.oauth-email-field` + `.basic-button` "Apply OAuth Email Change" | `servertab.js:180` | Field 44px at 16/22, full width; button 44px on its own line. While the field is focused, the nav is hidden (contract) | CSS |
+| U12 | Total generation time | text + `.total-gen-time-field` | `servertab.js:181` | 12/16, value `#f4f2ef` | CSS |
+| U13 | User settings | `#admin_edit_user_settings_container` (`buildSettingsMenu` output) | `servertab.js:182,196` | Same field and switch styles as the parameters, at 16px group spacing | CSS |
+| U14 | Save/Cancel for dirty settings | `.settings_submit_confirmer` (fixed, bottom, z 1000) › "Save N edited setting(s)?" + Save (primary) + Cancel | `servertab.js:183-187`; `site.css:660-678`; phone `genpage.css:2997-3010` | `#1b1b1f` bar above the nav. Save is a 44px neutral primary (`#f4f2ef` fill, `#0b0b0d` text, **not** peach); Cancel is a 44px secondary | CSS |
+
+**Dropped from r1:** user avatars, the selected check icon, row chevrons, the merged "password · time" subtitle, the 2-column button grid with Delete moved last, and the in-card switch list. None of these exist in the markup.
+
+## Extension JS (complete list)
+
+| # | What | Touches | Risk |
+|---|---|---|---|
+| J1 | Status label: `data-cd-status` on `#current_image` from the tracked block's progress width, `num_models_loading` and `num_backends_waiting` | Read-only `MutationObserver` on `#current_image_batch` (`generatehandler.js:253-258`); reads globals from `main.js:69-76` | Low |
+| J2 | Release-to-select swipe plus the `n / total` counter and 44px prev/next | Passive listeners on `#current_image`; calls `shiftToNextImagePreview` | Low–medium (must not `preventDefault` on `touchstart`) |
+| J3 | Button semantics for edge hints and `+`; edge-chip text (translated "Params", batch count) | Attributes and keydown only (`layout.js:589-596`; `GenerateTab.cshtml:103`) | Low |
+| J4 | `.cd-selected` on the clicked user/role row | Wraps `clickUser`/`clickRole` (`servertab.js:166,281`) to toggle a class after the call | Low |
+| J5 | Library button in the peek → `genTabLayout.openMobilePanel('bottom')` | One click handler | Low |
+| J6 | First-run History height of 176px | Sets `bottomSectionBarPos` once when no `barspot_` key is stored, then `reapplyPositions()` | Low |
+
+**Not needed:** geometry overrides. The nav contract is CSS-only through the peek padding. Interrupt idle, switches, tiles, users styling and the dock reorder are also CSS.
+
+## Validation: acceptance in the live install
+
+These were not rendered as static frames, because the owner moved iteration to the live install. Check each fixture on desktop (1440×900) and phone (412×915):
+
+- **Near-white product shot:** the 1px `#34343a` matte must keep the edge visible against `#0b0b0d`; nothing may overlay the pixels.
+- **Dense, bright, busy scene:** chrome must not compete; there is no peach anywhere near the image.
+- **Near-black image:** the matte must separate it from the canvas.
+- **Portrait, square and wide outputs:** contain only, never cropped; the dock and utility row must stay on the 16px gutter.
+- **Empty state (no results yet):** `#welcome_message` (`GenerateTab.cshtml:37`) is centred on the canvas at 13/18 `#92908d`. There is no counter, no status, and Generate stays enabled.
+- **Error state (no backend):** Generate is disabled (`#18181b` / `#5f5c58`) and the status label is empty. Core's own error message (`showError`) uses danger ink `#f19a90` on `#1b1b1f`, with a link to Server → Backends.
+- **Contrast spot-check:** `#92908d` on `#1b1b1f` is ≥ 4.5:1 †. Re-measure `#92908d` on `#131316` and `#0b0b0d` in the live theme.
+- **Device geometry:** the test matrix in *Phone geometry contract*.
 
 ## Open questions for Mike
 
-1. Should the bottom nav (J1) ship in the first cut, or start with the CSS-only compact top bar and add J1 behind a user setting?
-2. Should the queue chip move to the top bar (needs JS), or stay restyled in place in the bottom info bar?
-3. Should the theme be a separate "Calm Dark" entry in the user's Theme select, or replace Modern Dark for this install?
+1. Should the bottom nav ship on by default in small-window mode, or behind a user setting?
+2. Should Calm Dark be a separate Theme entry, or replace Modern Dark for this install?
+3. Is the J6 first-run History height (176px) wanted, or should the native `49vh` stay?
