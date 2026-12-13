@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarmUI · Calm Dark theme mockups (v1, for approval)</title>
+<style>
+/* =====================================================================
+   TOKENS
+   Names that exist in SwarmUI are used verbatim so the mapping in
+   design/tokens.md is 1:1. New tokens are prefixed --cd-.
+   ===================================================================== */
+:root {
+    /* Surfaces: modern_dark.css:2-3,10,16-17 */
+    --background: #0b0b0d;
+    --background-panel: #131316;
+    --background-panel-subtle: rgba(255, 255, 255, 0.025);
+    --background-soft: #1b1b1f;
+    --background-gray: #1b1b1f;
+    --cd-surface-3: #24242a;
+    /* Lines: modern_dark.css:5-6,19; modern.css:16 */
+    --light-border: rgba(255, 255, 255, 0.06);
+    --border-color: rgba(255, 255, 255, 0.10);
+    --button-border: rgba(255, 255, 255, 0.08);
+    /* Ink: modern_dark.css:9,11-12 (+ the undefined --text-color, modern.css:117) */
+    --text-strong: #f4f2ef;
+    --text: #d9d6d1;
+    --text-color: var(--text-strong);
+    --text-soft: #8e8a85;
+    --cd-text-faint: #5f5c58;
+    /* Accent: modern_dark.css:13-14,18 */
+    --emphasis: #e8956b;
+    --emphasis-soft: #e8956b;
+    --emphasis-text: #1c110b;
+    --cd-accent-hover: #f0a782;
+    --cd-accent-press: #d6845b;
+    --cd-accent-tint: rgba(232, 149, 107, 0.13);
+    --cd-accent-ink: #f3b593;
+    --cd-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px rgba(232, 149, 107, 0.55);
+    /* Buttons: modern_dark.css:15,20; modern.css:24,29-30 */
+    --button-text: #e9e6e2;
+    --button-background: #202024;
+    --button-background-hover: #2a2a30;
+    --button-foreground-hover: var(--text-strong);
+    --button-background-disabled: #18181b;
+    --button-foreground-disabled: #5f5c58;
+    --button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
+    /* Status: modern.css:15-23; site.css:22 */
+    --danger-button-background: rgba(229, 98, 88, 0.12);
+    --danger-button-background-hover: rgba(229, 98, 88, 0.22);
+    --danger-button-foreground: #f19a90;
+    --danger-button-foreground-hover: #ffb4aa;
+    --danger-button-border: rgba(229, 98, 88, 0.28);
+    --red: #e56258;
+    --green: #e9e6e2;
+    --star: #f2c46d;
+    /* Range: site.css:1-14; modern_dark.css:21-22 */
+    --range-value-color: var(--emphasis);
+    --range-track-color: #26262c;
+    --range-thumb-color: #f4f2ef;
+    /* Misc: modern.css:36,39-40 */
+    --noise-image: none;
+    --panel-gap: 6px;
+    --scrollbar: rgba(255, 255, 255, 0.12);
+
+    /* Shape, depth, space, type, motion (new) */
+    --cd-r-xs: 6px;
+    --cd-r-sm: 8px;
+    --cd-r-md: 12px;
+    --cd-r-lg: 16px;
+    --cd-r-xl: 22px;
+    --cd-r-pill: 999px;
+    --cd-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cd-shadow-2: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --cd-shadow-image: 0 24px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --cd-font: "Inter", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-monospace: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --cd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --cd-dur-fast: 120ms;
+    --cd-dur: 200ms;
+    --cd-tap: 44px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    background: #070708;
+    color: var(--text);
+    font: 400 14px/1.45 var(--cd-font);
+    font-feature-settings: "cv11", "ss01", "tnum";
+    -webkit-font-smoothing: antialiased;
+    min-width: 1904px;
+    padding: 56px 32px 96px;
+}
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.sm { width: 15px; height: 15px; }
+svg.i.lg { width: 22px; height: 22px; }
+button { font: inherit; color: inherit; }
+.mono { font-family: var(--font-monospace); font-size: 0.92em; letter-spacing: -0.01em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   BOARD
+   ===================================================================== */
+.board-head { display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: end; margin: 0 0 40px; max-width: 1840px; }
+.board-head h1 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 8px; }
+.board-head p { margin: 0; color: var(--text-soft); max-width: 70ch; }
+.board-head .meta { color: var(--text-soft); font-size: 12px; line-height: 1.6; border-left: 1px solid var(--light-border); padding-left: 20px; }
+.board-head .meta b { color: var(--text); font-weight: 500; }
+.sec-label { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; max-width: 1840px; }
+.sec-label h2 { font-size: 15px; font-weight: 600; color: var(--text-strong); margin: 0; letter-spacing: -0.005em; }
+.sec-label span { font-size: 12px; color: var(--text-soft); }
+.row { max-width: 1840px; margin-bottom: 72px; }
+
+.row-desktop { display: grid; grid-template-columns: 1440px 1fr; gap: 40px; }
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; font-size: 13px; }
+.notes li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
+.notes b { display: block; color: var(--text-strong); font-weight: 600; margin-bottom: 2px; }
+.notes p { margin: 0; color: var(--text-soft); }
+.notes code { font-family: var(--font-monospace); font-size: 11.5px; color: var(--text); }
+.pin { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--emphasis-text); background: var(--emphasis); box-shadow: 0 0 0 3px rgba(11, 11, 13, 0.9); }
+.frame .pin { position: absolute; z-index: 9; }
+
+/* =====================================================================
+   SHARED COMPONENT STYLES (used by frames and the sheet)
+   ===================================================================== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--cd-r-sm); border: 1px solid var(--button-border); background: var(--button-background); color: var(--button-text); font-size: 13px; font-weight: 500; letter-spacing: -0.005em; box-shadow: var(--button-shadow); cursor: pointer; transition: background var(--cd-dur-fast) var(--cd-ease), color var(--cd-dur-fast), box-shadow var(--cd-dur-fast), transform var(--cd-dur-fast); white-space: nowrap; }
+.btn:hover, .btn.is-hover { background: var(--button-background-hover); color: var(--button-foreground-hover); }
+.btn:active, .btn.is-active { background: var(--cd-surface-3); transform: translateY(0.5px); box-shadow: none; }
+.btn:focus-visible, .btn.is-focus { outline: none; box-shadow: var(--cd-focus-ring); }
+.btn:disabled, .btn.is-disabled { background: var(--button-background-disabled); color: var(--button-foreground-disabled); box-shadow: none; cursor: default; }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--text-soft); }
+.btn.ghost:hover, .btn.ghost.is-hover { background: rgba(255, 255, 255, 0.05); color: var(--text-strong); }
+.btn.ghost.is-active { background: rgba(255, 255, 255, 0.08); color: var(--text-strong); }
+.btn.icon { width: 32px; padding: 0; }
+.btn.danger { background: var(--danger-button-background); border-color: var(--danger-button-border); color: var(--danger-button-foreground); box-shadow: none; }
+.btn.danger:hover, .btn.danger.is-hover { background: var(--danger-button-background-hover); color: var(--danger-button-foreground-hover); }
+.btn.danger.is-none { background: transparent; border-color: var(--light-border); color: var(--cd-text-faint); }
+.btn.lg { height: 44px; padding: 0 16px; font-size: 14px; border-radius: var(--cd-r-md); }
+.btn.lg.icon { width: 44px; padding: 0; }
+
+/* The Generate split button: #alt_generate_button + #alt_center_button */
+.gen { display: inline-flex; height: 40px; border-radius: var(--cd-r-md); overflow: hidden; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 18px -6px rgba(232, 149, 107, 0.55); position: relative; isolation: isolate; }
+.gen > span { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--emphasis); color: var(--emphasis-text); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; transition: background var(--cd-dur-fast) var(--cd-ease); }
+.gen .go { padding: 0 18px 0 20px; min-width: 112px; }
+.gen .more { width: 34px; border-left: 1px solid rgba(28, 17, 11, 0.18); }
+.gen.is-hover .go, .gen .go:hover { background: var(--cd-accent-hover); }
+.gen.is-active .go { background: var(--cd-accent-press); }
+.gen.is-focus { box-shadow: var(--cd-focus-ring), 0 6px 18px -6px rgba(232, 149, 107, 0.55); }
+.gen.is-disabled { box-shadow: none; }
+.gen.is-disabled > span { background: var(--button-background-disabled); color: var(--button-foreground-disabled); }
+.gen.lg { height: 52px; border-radius: 16px; }
+.gen.lg .go { font-size: 16px; min-width: 0; flex: 1; }
+.gen.lg .more { width: 44px; }
+/* Progress fill (needs extension JS to set --cd-progress) */
+.gen.is-progress > span { background: #3a2a22; color: var(--cd-accent-ink); }
+.gen.is-progress::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--cd-progress, 0%); background: linear-gradient(90deg, rgba(232, 149, 107, 0.55), rgba(232, 149, 107, 0.85)); z-index: 1; pointer-events: none; mix-blend-mode: normal; }
+.gen.is-progress > span { position: relative; z-index: 0; }
+.gen.is-progress .go, .gen.is-progress .more { background: transparent; color: var(--text-strong); position: relative; z-index: 2; }
+.gen.is-progress { background: #2b211c; box-shadow: 0 0 0 1px rgba(232, 149, 107, 0.35) inset; }
+.gen .pct { font-weight: 500; font-size: 12.5px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+
+.field { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: var(--cd-r-sm); background: var(--background); border: 1px solid var(--light-border); color: var(--text); font-size: 13px; transition: border-color var(--cd-dur-fast), box-shadow var(--cd-dur-fast); }
+.field .ph { color: var(--cd-text-faint); }
+.field.is-hover { border-color: var(--border-color); }
+.field.is-focus { border-color: rgba(232, 149, 107, 0.7); box-shadow: 0 0 0 3px rgba(232, 149, 107, 0.16); }
+.field.lg { height: 44px; border-radius: var(--cd-r-md); font-size: 15px; padding: 0 14px; }
+.field.is-invalid { border-color: rgba(229, 98, 88, 0.6); box-shadow: 0 0 0 3px rgba(229, 98, 88, 0.14); }
+
+.select { justify-content: space-between; }
+.select svg { color: var(--text-soft); }
+
+.slider { position: relative; height: 18px; display: flex; align-items: center; }
+.slider .track { position: relative; width: 100%; height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--range-value-color) 0 var(--v), var(--range-track-color) var(--v) 100%); }
+.slider .thumb { position: absolute; left: var(--v); top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--range-thumb-color); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(11, 11, 13, 0.6); }
+.slider.is-drag .thumb { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(232, 149, 107, 0.22); transform: scale(1.1); }
+.slider.touch { height: 44px; }
+.slider.touch .thumb { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+
+.switch { width: 30px; height: 18px; border-radius: 9px; background: #2b2b31; position: relative; flex: none; transition: background var(--cd-dur-fast); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #8e8a85; transition: transform var(--cd-dur) var(--cd-ease), background var(--cd-dur-fast); }
+.switch.on { background: var(--emphasis); }
+.switch.on::after { transform: translateX(12px); background: #fff7f2; }
+.switch.touch { width: 44px; height: 26px; border-radius: 13px; }
+.switch.touch::after { width: 20px; height: 20px; top: 3px; left: 3px; }
+.switch.touch.on::after { transform: translateX(18px); }
+
+.check { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--background); display: inline-grid; place-items: center; flex: none; }
+.check.on { background: var(--emphasis); border-color: var(--emphasis); color: var(--emphasis-text); }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--cd-r-pill); background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.chip.accent { background: var(--cd-accent-tint); color: var(--cd-accent-ink); }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emphasis); box-shadow: 0 0 0 3px rgba(232, 149, 107, 0.2); animation: pulse 1.6s var(--cd-ease) infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(232, 149, 107, 0.05); } }
+
+/* Image tiles: .image-block (genpage.css:272-371; modern.css:496-505) */
+.tile { position: relative; border-radius: 10px; overflow: hidden; background: var(--background-soft); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04); transition: box-shadow var(--cd-dur-fast), transform var(--cd-dur-fast) var(--cd-ease); }
+.tile.is-hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px -8px rgba(0, 0, 0, 0.8); transform: translateY(-1px); }
+.tile.is-current { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--emphasis); }
+.tile.is-starred::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--star); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4); }
+.tile.is-gen .art { filter: blur(10px) saturate(0.7) brightness(0.7); transform: scale(1.15); }
+.tile.is-gen::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%); background-size: 250% 100%; animation: shimmer 1.8s linear infinite; }
+.tile .bars { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 4px; background: rgba(0, 0, 0, 0.35); }
+.tile .bars i { position: absolute; left: 0; height: 2px; display: block; }
+.tile .bars .ov { top: 0; width: var(--ov); background: var(--emphasis); }
+.tile .bars .cur { bottom: 0; width: var(--cur); background: var(--green); opacity: 0.7; }
+.tile.is-failed .art { filter: grayscale(1) brightness(0.35); }
+.tile.is-failed .msg { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; color: var(--danger-button-foreground); font-size: 11px; font-weight: 500; }
+@keyframes shimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+.tile .art { position: absolute; inset: 0; }
+
+/* =====================================================================
+   PLACEHOLDER ART (abstract stand-ins for generated images)
+   ===================================================================== */
+.art { background-color: #222; }
+.art-greenhouse {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 236, 214, 0.07) 0 1px, transparent 1px 11%),
+        linear-gradient(180deg, rgba(255, 236, 214, 0.06) 0 1px, transparent 1px) 0 18% / 100% 22%,
+        radial-gradient(28% 22% at 66% 47%, rgba(255, 214, 160, 0.95), rgba(255, 170, 110, 0.35) 45%, transparent 75%),
+        radial-gradient(50% 30% at 18% 84%, rgba(48, 92, 66, 0.95), transparent 70%),
+        radial-gradient(40% 26% at 86% 88%, rgba(36, 70, 52, 0.9), transparent 70%),
+        linear-gradient(180deg, #1b2036 0%, #343050 26%, #7d5561 50%, #c47d5e 63%, #4a3428 66%, #221a16 82%, #141110 100%);
+}
+.art-coast {
+    background:
+        radial-gradient(14% 10% at 30% 34%, #fff1d6 0 40%, rgba(255, 220, 170, 0.4) 60%, transparent 80%),
+        linear-gradient(180deg, transparent 58%, rgba(255, 255, 255, 0.12) 58.5%, transparent 60%),
+        linear-gradient(180deg, #13263a 0%, #2c5a6e 34%, #8bbcb7 56%, #c9b892 58%, #6d6250 74%, #2a251f 100%);
+}
+.art-forest {
+    background:
+        radial-gradient(30% 50% at 52% 24%, rgba(206, 236, 190, 0.85), transparent 65%),
+        repeating-linear-gradient(95deg, rgba(10, 20, 14, 0.6) 0 3%, transparent 3% 9%),
+        linear-gradient(180deg, #1d3a2a 0%, #355c40 40%, #142219 75%, #0b130e 100%);
+}
+.art-dune {
+    background:
+        radial-gradient(18% 12% at 74% 22%, #fff4e0 0 45%, transparent 70%),
+        radial-gradient(120% 40% at 30% 100%, #6e3426 0 45%, transparent 46%),
+        radial-gradient(90% 30% at 90% 90%, #a8573c 0 50%, transparent 51%),
+        linear-gradient(175deg, #f3cfa2 0%, #e29a6a 38%, #b4614a 62%, #4a2520 100%);
+}
+.art-portrait {
+    background:
+        radial-gradient(22% 18% at 50% 36%, #e8b893 0 60%, #c08667 85%, transparent 100%),
+        radial-gradient(30% 26% at 50% 30%, #2a1e1c 0 62%, transparent 64%),
+        radial-gradient(70% 34% at 50% 104%, #46352f 0 60%, transparent 62%),
+        radial-gradient(40% 40% at 78% 20%, rgba(255, 200, 150, 0.35), transparent 70%),
+        linear-gradient(180deg, #27303f 0%, #1a1f2a 60%, #11141b 100%);
+}
+.art-moon {
+    background:
+        radial-gradient(7% 5% at 70% 24%, #f6f0e2 0 70%, rgba(246, 240, 226, 0.25) 85%, transparent 100%),
+        radial-gradient(60% 40% at 70% 24%, rgba(120, 150, 200, 0.25), transparent 70%),
+        linear-gradient(176deg, transparent 70%, #0a0e18 70.5%),
+        linear-gradient(180deg, #0c1222 0%, #1e2c47 55%, #2c3a52 70%, #0a0e18 100%);
+}
+.art-bloom {
+    background:
+        radial-gradient(22% 22% at 50% 46%, #fbe3cf 0 20%, #f0a2a4 45%, #b84d6a 75%, transparent 100%),
+        radial-gradient(40% 40% at 50% 46%, rgba(184, 77, 106, 0.35), transparent 70%),
+        radial-gradient(30% 20% at 30% 80%, rgba(60, 90, 60, 0.7), transparent 70%),
+        linear-gradient(180deg, #1c1316 0%, #120d10 100%);
+}
+.art-harbor {
+    background:
+        repeating-linear-gradient(180deg, rgba(255, 190, 120, 0.12) 0 2px, transparent 2px 7px) 0 62% / 100% 30% no-repeat,
+        radial-gradient(4% 3% at 22% 50%, #ffd29a, transparent), radial-gradient(4% 3% at 41% 52%, #ffd29a, transparent), radial-gradient(4% 3% at 63% 49%, #ffc88a, transparent),
+        linear-gradient(180deg, #121a2c 0%, #2a2f4a 40%, #4d3b4c 55%, #1a1b26 60%, #0d1018 100%);
+}
+.art-cabin {
+    background:
+        radial-gradient(10% 7% at 48% 62%, rgba(255, 196, 120, 0.95), transparent 80%),
+        linear-gradient(135deg, transparent 49.6%, #1a1512 50%) 38% 50% / 12% 14% no-repeat,
+        linear-gradient(225deg, transparent 49.6%, #1a1512 50%) 50% 50% / 12% 14% no-repeat,
+        linear-gradient(180deg, transparent 60%, #e9eef2 60.3%, #b9c4cd 100%),
+        linear-gradient(180deg, #31405a 0%, #6c7f98 45%, #a9b6c4 60%);
+}
+.art-lighthouse {
+    background:
+        conic-gradient(from 238deg at 60.6% 28%, transparent 0deg, rgba(255, 228, 180, 0.28) 6deg, rgba(255, 228, 180, 0.08) 18deg, transparent 26deg),
+        radial-gradient(2.6% 1.8% at 60.6% 28%, #fff6dd 0 55%, rgba(255, 230, 180, 0.5) 75%, transparent 100%),
+        radial-gradient(18% 12% at 60.6% 28%, rgba(255, 220, 160, 0.25), transparent 70%),
+        linear-gradient(#e6dfd2, #b9b2a6) 61% 36% / 3.2% 22% no-repeat,
+        radial-gradient(55% 9% at 88% 58%, #10161e 0 70%, transparent 71%),
+        linear-gradient(180deg, transparent 57%, rgba(255, 210, 170, 0.18) 57.5%, transparent 61%),
+        linear-gradient(180deg, #172238 0%, #34405e 32%, #8f7a86 49%, #d7a184 55.5%, #263646 57%, #111923 100%);
+}
+.art-preview { filter: blur(16px) saturate(0.75) brightness(0.85); transform: scale(1.12); }
+
+/* =====================================================================
+   DESKTOP FRAME (1440 x 900)
+   ===================================================================== */
+.frame { position: relative; overflow: hidden; background: var(--background); border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 40px 120px -40px rgba(0, 0, 0, 0.9); }
+.desk { width: 1440px; height: 900px; }
+.d-nav { height: 52px; display: flex; align-items: center; padding: 0 14px 0 12px; gap: 4px; }
+.d-logo { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; margin-right: 6px; color: var(--text-strong); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; border-right: 1px solid var(--light-border); height: 24px; }
+.d-logo i { width: 16px; height: 16px; border-radius: 5px; background: conic-gradient(from 200deg, #e8956b, #f3c3a2, #e8956b); display: inline-block; }
+.tabs-top { display: flex; gap: 2px; }
+.tabs-top a { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--cd-r-sm); color: var(--text-soft); font-size: 13.5px; font-weight: 500; text-decoration: none; transition: color var(--cd-dur-fast), background var(--cd-dur-fast); }
+.tabs-top a:hover, .tabs-top a.is-hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+.tabs-top a.active { color: var(--text-color); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+.tabs-top a.is-focus { box-shadow: var(--cd-focus-ring); color: var(--text); }
+.d-nav .spacer { flex: 1; }
+.d-grid { position: absolute; top: 52px; left: 8px; right: 8px; bottom: 8px; display: grid; grid-template-columns: 340px 1fr 232px; grid-template-rows: 1fr 240px; grid-template-areas: "side stage batch" "lib lib lib"; gap: var(--panel-gap); }
+.panel { background: var(--background-panel); border-radius: var(--cd-r-md); box-shadow: 0 0 0 1px var(--light-border); overflow: hidden; position: relative; }
+
+/* Sidebar */
+.side { grid-area: side; display: flex; flex-direction: column; }
+.side-scroll { padding: 14px 14px 0; flex: 1; overflow: hidden; }
+.side .field { margin-bottom: 14px; }
+.grp { margin-bottom: 4px; }
+.grp-h { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 6px; border-radius: var(--cd-r-sm); color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+.grp-h:hover, .grp-h.is-hover { background: rgba(255, 255, 255, 0.035); color: var(--text-strong); }
+.grp-h svg { color: var(--text-soft); }
+.grp-h .t { flex: 1; }
+.grp-h .t small { font-weight: 400; color: var(--text-soft); font-size: 12.5px; margin-left: 4px; }
+.grp-h.closed { color: var(--text-soft); font-weight: 500; }
+.grp-h.on { color: var(--text-strong); }
+.grp-b { background: var(--background-panel-subtle); border: 1px solid var(--light-border); border-radius: var(--cd-r-md); padding: 6px 12px 10px; margin: 2px 0 10px; }
+.prm { padding: 8px 0 6px; }
+.prm + .prm { border-top: 1px solid rgba(255, 255, 255, 0.035); }
+.prm-l { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+.prm-l .q { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border-color); color: var(--text-soft); font-size: 10px; display: inline-grid; place-items: center; }
+.prm-l .v { margin-left: auto; color: var(--text-strong); font-variant-numeric: tabular-nums; font-size: 13px; min-width: 44px; text-align: right; padding: 3px 8px; border-radius: 6px; background: var(--background); border: 1px solid var(--light-border); }
+.prm-l .v.wide { min-width: 120px; text-align: left; }
+.prm .slider { margin-top: 8px; }
+.side-foot { padding: 10px 16px; border-top: 1px solid var(--light-border); display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-soft); }
+
+/* Stage */
+.stage { grid-area: stage; background: transparent; box-shadow: none; display: flex; flex-direction: column; border-radius: var(--cd-r-md); }
+.stage-img { flex: 1; display: grid; place-items: center; padding: 18px 24px 8px; min-height: 0; }
+.hero { position: relative; border-radius: 10px; overflow: hidden; box-shadow: var(--cd-shadow-image); }
+.hero .art { position: absolute; inset: 0; }
+.stage-meta { display: flex; align-items: center; gap: 14px; padding: 6px 28px 12px; font-size: 12px; color: var(--text-soft); }
+.stage-meta .kv { display: inline-flex; gap: 5px; white-space: nowrap; }
+.stage-meta .kv b { font-weight: 500; color: var(--text); }
+.stage-meta .acts { margin-left: auto; display: flex; gap: 2px; }
+.stage-meta .acts .btn { height: 28px; font-size: 12.5px; padding: 0 9px; }
+.dock { margin: 0 16px 14px; background: var(--background-soft); border-radius: var(--cd-r-lg); box-shadow: 0 0 0 1px var(--border-color), var(--cd-shadow-2); display: grid; grid-template-columns: 44px 1fr auto; gap: 0 10px; padding: 10px 10px 10px 8px; align-items: start; }
+.dock .add { margin-top: 2px; }
+.dock .boxes { display: flex; flex-direction: column; min-width: 0; }
+.dock .prompt { font-size: 14px; line-height: 1.5; color: var(--text-strong); padding: 6px 4px 8px; }
+.dock .neg { font-size: 13px; color: var(--text-soft); padding: 7px 4px 2px; border-top: 1px solid var(--light-border); display: flex; gap: 8px; }
+.dock .neg em { font-style: normal; color: var(--cd-text-faint); font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; padding-top: 1px; }
+.dock .right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.dock .tok { font-size: 11.5px; color: var(--cd-text-faint); font-variant-numeric: tabular-nums; }
+.dock .gen-row { display: flex; gap: 6px; }
+.caret { display: inline-block; width: 1.5px; height: 17px; background: var(--emphasis); vertical-align: -3px; margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Batch rail */
+.batch { grid-area: batch; display: flex; flex-direction: column; }
+.batch-h { display: flex; align-items: center; height: 44px; padding: 0 8px 0 14px; font-size: 12px; color: var(--text-soft); border-bottom: 1px solid var(--light-border); }
+.batch-h b { color: var(--text); font-weight: 600; margin-right: 6px; font-size: 12.5px; }
+.batch-h .spacer { flex: 1; }
+.batch-grid { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.batch-grid .tile { aspect-ratio: 3 / 2; }
+
+/* Library (bottom bar) */
+.lib { grid-area: lib; display: flex; flex-direction: column; }
+.lib-h { display: flex; align-items: center; height: 46px; padding: 0 10px 0 10px; gap: 10px; border-bottom: 1px solid var(--light-border); }
+.model-chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 10px; border-radius: var(--cd-r-sm); background: var(--background); border: 1px solid var(--light-border); font-size: 12.5px; color: var(--text); }
+.model-chip em { font-style: normal; color: var(--text-soft); }
+.model-chip b { font-weight: 500; color: var(--text-strong); }
+.tabs-line { display: flex; gap: 2px; height: 100%; }
+.tabs-line a { display: inline-flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--text-soft); text-decoration: none; position: relative; }
+.tabs-line a:hover, .tabs-line a.is-hover { color: var(--text); }
+.tabs-line a.active { color: var(--text-strong); }
+.tabs-line a.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--emphasis); }
+.lib-h .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.lib-h .tools .field { height: 30px; font-size: 12.5px; }
+.lib-b { flex: 1; display: grid; grid-template-columns: 196px 1fr; min-height: 0; }
+.tree { padding: 10px 8px; border-right: 1px solid var(--light-border); font-size: 13px; }
+.tree div { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: var(--text-soft); }
+.tree div.sel { background: rgba(255, 255, 255, 0.06); color: var(--text-strong); }
+.tree div.sub { padding-left: 26px; }
+.thumbs { display: flex; gap: 10px; padding: 14px; align-items: flex-start; overflow: hidden; mask-image: linear-gradient(90deg, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.thumbs .tile { height: 156px; flex: none; }
+
+/* =====================================================================
+   PHONE FRAMES (412 x 915 CSS px)
+   ===================================================================== */
+.row-phones { display: grid; grid-template-columns: repeat(4, 412px); gap: 64px 64px; padding: 12px 12px 0; }
+.ph-fig { margin: 0; }
+.ph-fig figcaption { margin-top: 26px; font-size: 13px; color: var(--text-soft); max-width: 412px; }
+.ph-fig figcaption b { display: block; color: var(--text-strong); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.ph-fig figcaption code { font-family: var(--font-monospace); font-size: 11.5px; color: var(--text); }
+.phone { width: 412px; height: 915px; border-radius: 46px; overflow: hidden; position: relative; background: var(--background); display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 0 0 9px #141417, 0 0 0 10px rgba(255, 255, 255, 0.08), 0 50px 100px -30px rgba(0, 0, 0, 0.9); }
+.p-status { height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px; font-size: 15px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+.p-status .sys { display: flex; gap: 6px; align-items: center; }
+.p-status .bat { width: 25px; height: 12px; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, 0.55); position: relative; }
+.p-status .bat::after { content: ""; position: absolute; inset: 1.5px 6px 1.5px 1.5px; background: var(--text-strong); border-radius: 1.5px; }
+.p-status .sig { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+.p-status .sig i { width: 3px; background: var(--text-strong); border-radius: 1px; }
+.p-top { height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.p-top .spacer { flex: 1; }
+.p-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: var(--cd-r-pill); background: var(--background-panel); box-shadow: 0 0 0 1px var(--light-border); color: var(--text); font-size: 14px; font-weight: 500; }
+.p-chip svg { color: var(--text-soft); }
+.p-chip .n { color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.p-hero { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; padding: 4px 14px 14px; }
+.p-hero .hero { height: 100%; aspect-ratio: 7 / 9; max-width: 100%; border-radius: 18px; }
+.p-count { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(8, 8, 10, 0.62); color: var(--text-strong); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.p-count .dots { display: inline-flex; gap: 4px; }
+.p-count .dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.p-count .dots i.on { background: var(--text-strong); width: 14px; border-radius: 3px; }
+.p-dock { flex: none; margin: 0 10px 10px; background: var(--background-soft); border-radius: 20px; box-shadow: 0 0 0 1px var(--border-color), var(--cd-shadow-2); padding: 12px 12px 12px; }
+.p-dock .prompt { font-size: 15px; line-height: 1.45; color: var(--text-strong); padding: 2px 4px 10px; max-height: 76px; overflow: hidden; }
+.p-dock .neg { font-size: 13.5px; color: var(--text-soft); padding: 9px 4px; border-top: 1px solid var(--light-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-dock .neg em { font-style: normal; color: var(--cd-text-faint); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 8px; }
+.p-dock .act { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.p-dock .act .tok { font-size: 12px; color: var(--cd-text-faint); font-variant-numeric: tabular-nums; margin-right: auto; padding-left: 4px; }
+.p-dock .gen.lg { width: 200px; }
+.p-peek { flex: none; height: 54px; background: var(--background-panel); border-radius: 18px 18px 0 0; box-shadow: 0 -1px 0 var(--light-border); position: relative; display: flex; align-items: center; gap: 4px; padding: 10px 6px 0 10px; overflow: hidden; }
+.p-peek::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.p-peek .model-chip { height: 32px; font-size: 13px; flex: none; }
+.p-peek .tabs-line a { height: 40px; font-size: 13.5px; padding: 0 9px; }
+.p-peek .tabs-line { mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); overflow: hidden; }
+.p-nav { flex: none; height: 86px; background: var(--background-panel); border-top: 1px solid var(--light-border); display: flex; align-items: flex-start; justify-content: space-between; padding: 8px 10px 0; position: relative; }
+.p-nav::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(255, 255, 255, 0.55); }
+.p-nav a { height: 48px; min-width: 52px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-soft); text-decoration: none; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; padding: 0 12px; }
+.p-nav a.active { background: var(--cd-accent-tint); color: var(--cd-accent-ink); padding: 0 16px 0 14px; }
+.p-nav a .lbl { display: none; }
+.p-nav a.active .lbl { display: inline; }
+.p-nav.with-peek { border-top: none; }
+
+/* Generating */
+.p-hero .live { position: absolute; inset: 0; overflow: hidden; }
+.p-hero .live .art { position: absolute; inset: -10%; }
+.p-prog { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 3; background: rgba(0, 0, 0, 0.35); }
+.p-prog i { position: absolute; inset: 0 auto 0 0; width: var(--ov); background: var(--emphasis); box-shadow: 0 0 12px rgba(232, 149, 107, 0.7); border-radius: 0 2px 2px 0; }
+.p-gen-label { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 3; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 14px; background: rgba(8, 8, 10, 0.62); text-align: center; }
+.p-gen-label b { font-size: 13px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.p-gen-label span { font-size: 11.5px; color: var(--text-soft); }
+.p-gen-label .mini { width: 140px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); position: relative; overflow: hidden; }
+.p-gen-label .mini i { position: absolute; inset: 0 auto 0 0; width: var(--cur); background: var(--green); }
+
+/* Swipe */
+.p-swipe { position: absolute; inset: 4px 0 14px; overflow: hidden; }
+.p-swipe .track { position: absolute; top: 0; bottom: 0; left: 50%; display: flex; gap: 16px; transform: translateX(var(--x)); }
+.p-swipe .hero { height: 100%; aspect-ratio: 7 / 9; flex: none; }
+.p-swipe .hero.dim { opacity: 0.55; }
+.p-edge { position: absolute; top: 4px; bottom: 14px; width: 68px; z-index: 4; border: 1px dashed rgba(232, 149, 107, 0.35); background: rgba(232, 149, 107, 0.04); border-radius: 12px; display: grid; place-items: center; }
+.p-edge span { writing-mode: vertical-rl; font-size: 10.5px; color: var(--cd-accent-ink); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+.p-edge.l { left: 2px; }
+.p-edge.r { right: 2px; }
+.p-touch { position: absolute; z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.p-touch::after { content: ""; position: absolute; right: 44px; top: 50%; width: 90px; height: 2px; margin-top: -1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35)); }
+
+/* Server -> Users */
+.p-sub { flex: none; display: flex; gap: 6px; padding: 6px 12px 10px; overflow: hidden; mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.p-sub a { flex: none; height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: var(--cd-r-pill); color: var(--text-soft); font-size: 14px; font-weight: 500; text-decoration: none; background: rgba(255, 255, 255, 0.03); }
+.p-sub.scrolled { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 88%, transparent); }
+.p-sub.scrolled a { transform: translateX(-196px); }
+.p-sub a.active { background: var(--cd-surface-3); color: var(--text-strong); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.p-title { flex: none; padding: 4px 20px 8px; display: flex; align-items: baseline; justify-content: space-between; }
+.p-title h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 650; letter-spacing: -0.025em; color: var(--text-strong); }
+.p-title span { font-size: 12.5px; color: var(--text-soft); }
+.p-scroll { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.p-scroll::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 28px; z-index: 2; background: linear-gradient(var(--background), transparent); }
+.p-scroll .inner { padding: 0 12px 24px; margin-top: -262px; }
+.p-search { margin: 0 12px 10px; flex: none; }
+.lh { display: flex; align-items: center; justify-content: space-between; padding: 18px 8px 8px; }
+.lh h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-soft); letter-spacing: 0.02em; text-transform: uppercase; }
+.lh .btn { height: 36px; }
+.list { background: var(--background-panel); border-radius: var(--cd-r-lg); box-shadow: 0 0 0 1px var(--light-border); overflow: hidden; }
+.list div { height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 16px; font-size: 15px; color: var(--text); }
+.list div + div { box-shadow: 0 -1px 0 var(--light-border); }
+.list div svg:last-child { margin-left: auto; color: var(--cd-text-faint); }
+.list div .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--text-strong); background: #2a2a31; }
+.list div.sel { background: var(--cd-accent-tint); color: var(--cd-accent-ink); box-shadow: none; }
+.list div.sel .av { background: var(--emphasis); color: var(--emphasis-text); }
+.list div.sel svg:last-child { color: var(--cd-accent-ink); }
+.list div .tag { font-size: 11.5px; color: var(--text-soft); margin-left: auto; }
+.detail { margin-top: 18px; background: var(--background-panel); border-radius: var(--cd-r-lg); box-shadow: 0 0 0 1px var(--light-border); padding: 18px 16px 16px; }
+.detail h5 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-strong); }
+.detail .sub { font-size: 12.5px; color: var(--text-soft); margin: 2px 0 14px; }
+.detail .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.detail .acts .btn { width: 100%; }
+.detail .acts .full { grid-column: 1 / -1; }
+.detail .lbl { font-size: 12.5px; color: var(--text-soft); margin: 16px 0 6px; }
+.detail .set { display: flex; align-items: center; justify-content: space-between; height: 50px; border-top: 1px solid var(--light-border); font-size: 15px; color: var(--text); }
+.detail .set:first-of-type { margin-top: 14px; }
+.detail .set .chip { height: 28px; font-size: 12.5px; }
+
+/* =====================================================================
+   COMPONENT SHEET
+   ===================================================================== */
+.sheet { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.spec { background: var(--background-panel); border-radius: var(--cd-r-lg); box-shadow: 0 0 0 1px var(--light-border); padding: 22px 24px 24px; }
+.spec h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.spec > p { margin: 0 0 18px; font-size: 12.5px; color: var(--text-soft); }
+.spec .lab { font-size: 11px; color: var(--cd-text-faint); font-weight: 500; margin-top: 8px; text-align: center; letter-spacing: 0.01em; }
+.spec .grid { display: grid; gap: 16px 14px; align-items: end; }
+.spec .hint { font-size: 11.5px; color: var(--text-soft); margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--light-border); }
+.spec .hint code { font-family: var(--font-monospace); font-size: 11px; color: var(--text); }
+.c-4 { grid-column: span 4; } .c-5 { grid-column: span 5; } .c-6 { grid-column: span 6; } .c-7 { grid-column: span 7; } .c-8 { grid-column: span 8; } .c-3 { grid-column: span 3; } .c-12 { grid-column: span 12; }
+.cell { display: flex; flex-direction: column; align-items: center; }
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sw div { border-radius: 10px; height: 64px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); position: relative; }
+.sw figcaption { font-size: 11px; color: var(--text-soft); margin-top: 6px; line-height: 1.35; }
+.sw figcaption b { display: block; color: var(--text); font-weight: 500; font-family: var(--font-monospace); font-size: 10.5px; }
+.sw figure { margin: 0; }
+.type-row { display: grid; grid-template-columns: 132px 1fr 170px; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--light-border); }
+.type-row:first-of-type { border-top: none; padding-top: 0; }
+.type-row .k { font-size: 12px; color: var(--text-soft); }
+.type-row .s { font-family: var(--font-monospace); font-size: 11px; color: var(--cd-text-faint); text-align: right; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.inline { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.pnav-demo { display: flex; gap: 4px; background: var(--background-panel); padding: 8px; border-radius: 16px; box-shadow: 0 0 0 1px var(--light-border); width: fit-content; }
+.pnav-demo a { height: 48px; min-width: 52px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-soft); font-size: 13.5px; font-weight: 600; padding: 0 12px; text-decoration: none; }
+.pnav-demo a.active { background: var(--cd-accent-tint); color: var(--cd-accent-ink); padding: 0 16px 0 14px; }
+.pnav-demo a.is-press { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+.model-card { width: 196px; border-radius: 12px; overflow: hidden; background: var(--background-soft); box-shadow: 0 0 0 1px var(--light-border); }
+.model-card .tile { border-radius: 0; height: 120px; box-shadow: none; }
+.model-card .b { padding: 10px 12px 12px; }
+.model-card b { display: block; font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.model-card span { font-size: 12px; color: var(--text-soft); }
+.model-card.sel { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--emphasis); }
+.prog-line { height: 4px; border-radius: 2px; background: var(--range-track-color); position: relative; overflow: hidden; }
+.prog-line i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--emphasis); border-radius: 2px; }
+.prog-line.indet i { width: 35%; animation: indet 1.4s var(--cd-ease) infinite; }
+@keyframes indet { from { left: -35%; } to { left: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (stand-ins for Material Symbols Outlined, which SwarmUI already ships: modern.css:6-11) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle cx="9" cy="9" r="0.6" fill="currentColor"/><circle cx="15" cy="15" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></symbol>
+    <symbol id="i-reuse" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9"/><path d="M17 3.5v3.8h-3.8M7 20.5v-3.8h3.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.5l2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 16.2l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="3"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.7 5.1 5.1 1.7-5.1 1.7L12 17.1l-1.7-5.1-5.1-1.7 5.1-1.7z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="3.5" y="4" width="6" height="5" rx="1.5"/><rect x="14.5" y="4" width="6" height="5" rx="1.5"/><rect x="9" y="15" width="6" height="5" rx="1.5"/><path d="M6.5 9v2.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V9M12 13.5V15"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5 5L4.5 15.5v4h4l5-5a4 4 0 0 0 5-5l-2.6 2.6-2.6-.7-.7-2.6z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 19.5c1.4-3.4 4.2-4.8 7.2-4.8s5.8 1.4 7.2 4.8"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6.5" rx="2"/><rect x="4" y="13" width="16" height="6.5" rx="2"/><path d="M8 7.75h.01M8 16.25h.01"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h3.5L18.5 9 15 5.5 5 15.5z"/><path d="M13 7.5l3.5 3.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 13.5V19h5.5M19 10.5V5h-5.5M5 19l6-6M19 5l-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h3.5l2 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="0.9" fill="currentColor"/><circle cx="12" cy="12" r="0.9" fill="currentColor"/><circle cx="18" cy="12" r="0.9" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 5v4h4M12 8v4.5l3 2"/></symbol>
+  </defs>
+</svg>
+
+<header class="board-head">
+  <div>
+    <h1>SwarmUI · Calm Dark</h1>
+    <p>Theme mockups for approval. Deep neutral surfaces, one warm accent taken from the Generate button, and chrome that steps back so the image is the brightest, sharpest thing on screen. Every screen keeps SwarmUI's existing markup and panel model; the phone screens add a little extension JS where noted.</p>
+  </div>
+  <div class="meta">
+    <b>Surface:</b> Operate (Generate is a creation console; the image stage is its focal object) · Configure (Server → Users).<br>
+    <b>Implementation:</b> theme CSS over <code class="mono">modern.css</code> + extension JS for 4 phone behaviours. Token mapping: <code class="mono">design/tokens.md</code>.<br>
+    <b>Content:</b> realistic labels from the live v0.9.8.4 instance; images are abstract gradient stand-ins.
+  </div>
+</header>
+
+<!-- ===================================================== DESKTOP -->
+<div class="sec-label"><h2>Generate · desktop</h2><span>1440 × 900 · a batch of 4 is running, image 3 of 8 is selected</span></div>
+<section class="row row-desktop" id="desktop">
+  <div class="frame desk" id="frame-desktop">
+    <span class="pin" style="left:612px;top:15px">1</span>
+    <span class="pin" style="left:338px;top:58px">2</span>
+    <span class="pin" style="left:1000px;top:70px">3</span>
+    <span class="pin" style="left:368px;top:518px">4</span>
+    <span class="pin" style="left:1184px;top:64px">5</span>
+    <span class="pin" style="left:1396px;top:708px">6</span>
+
+    <nav class="d-nav">
+      <div class="d-logo"><i></i>SwarmUI</div>
+      <div class="tabs-top">
+        <a>Simple</a><a class="active">Generate</a><a>Comfy Workflow</a><a>Utilities</a><a>User</a><a>Server</a>
+      </div>
+      <div class="spacer"></div>
+      <span class="chip accent" style="margin-right:8px"><span class="dot"></span>4 current generations, 1 running</span>
+      <button class="btn ghost" style="height:32px">Quick Tools <svg class="i sm"><use href="#i-down"/></svg></button>
+    </nav>
+
+    <div class="d-grid">
+      <!-- #input_sidebar -->
+      <aside class="panel side">
+        <div class="side-scroll">
+          <div class="field"><svg class="i sm" style="color:var(--text-soft)"><use href="#i-search"/></svg><span class="ph">Filter parameters…</span></div>
+
+          <div class="grp">
+            <div class="grp-h"><svg class="i sm"><use href="#i-down"/></svg><span class="t">Core Parameters</span></div>
+            <div class="grp-b">
+              <div class="prm"><div class="prm-l"><span class="q">?</span>Images<span class="v">4</span></div></div>
+              <div class="prm"><div class="prm-l"><span class="q">?</span>Seed<span class="v" style="min-width:64px">-1</span><button class="btn icon" style="width:28px;height:28px"><svg class="i sm"><use href="#i-dice"/></svg></button><button class="btn icon" style="width:28px;height:28px"><svg class="i sm"><use href="#i-reuse"/></svg></button></div></div>
+              <div class="prm"><div class="prm-l"><span class="q">?</span>Steps<span class="v">30</span></div><div class="slider" style="--v:30%"><div class="track"></div><div class="thumb"></div></div></div>
+              <div class="prm"><div class="prm-l"><span class="q">?</span>CFG Scale<span class="v">6.5</span></div><div class="slider" style="--v:21.6%"><div class="track"></div><div class="thumb"></div></div></div>
+            </div>
+          </div>
+          <div class="grp"><div class="grp-h closed"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Variation Seed</span><span class="switch"></span></div></div>
+          <div class="grp"><div class="grp-h closed"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Resolution: <small>3:2 (1216×832)</small></span></div></div>
+          <div class="grp"><div class="grp-h closed is-hover"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Sampling</span></div></div>
+          <div class="grp"><div class="grp-h closed"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Init Image</span><span class="switch"></span></div></div>
+          <div class="grp"><div class="grp-h closed on"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Refine / Upscale</span><span class="switch on"></span></div></div>
+          <div class="grp"><div class="grp-h closed"><svg class="i sm"><use href="#i-right"/></svg><span class="t">ControlNet</span><span class="switch"></span></div></div>
+          <div class="grp"><div class="grp-h closed"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Regional Prompting</span></div></div>
+        </div>
+        <div class="side-foot"><span class="check"></span>Display Advanced Options? <span style="color:var(--cd-text-faint)">(82)</span></div>
+      </aside>
+
+      <!-- #main_image_area: #current_image + #alt_prompt_region -->
+      <section class="panel stage">
+        <div class="stage-img">
+          <div class="hero" style="width:598px;height:399px"><div class="art art-greenhouse"></div></div>
+        </div>
+        <div class="stage-meta">
+          <span class="kv">Seed <b class="mono">1849302217</b></span>
+          <span class="kv">Steps <b>30</b></span>
+          <span class="kv">CFG <b>6.5</b></span>
+          <span class="kv"><b>1216×832</b></span>
+          <div class="acts">
+            <button class="btn ghost"><svg class="i sm"><use href="#i-copy"/></svg>Reuse Parameters</button>
+            <button class="btn ghost is-hover"><svg class="i sm"><use href="#i-up"/></svg>Upscale 2x</button>
+            <button class="btn ghost"><svg class="i sm"><use href="#i-edit"/></svg>Edit Image</button>
+            <button class="btn ghost icon"><svg class="i sm"><use href="#i-star"/></svg></button>
+            <button class="btn ghost icon"><svg class="i sm"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+        <div class="dock">
+          <button class="btn ghost icon lg add" style="width:40px;height:40px"><svg class="i"><use href="#i-plus"/></svg></button>
+          <div class="boxes">
+            <div class="prompt">a quiet glass greenhouse at dusk, overgrown with ferns, warm lamplight spilling across wet flagstones, volumetric haze, 35mm film, soft grain<span class="caret"></span></div>
+            <div class="neg"><em>Neg</em>blurry, lowres, watermark, text, oversaturated</div>
+          </div>
+          <div class="right">
+            <span class="tok">41/75</span>
+            <div class="gen-row">
+              <div class="gen"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div>
+              <button class="btn danger icon" style="width:40px;height:40px;border-radius:12px" title="Interrupt"><svg class="i"><use href="#i-stop"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- #current_image_batch_wrapper -->
+      <aside class="panel batch">
+        <div class="batch-h"><b>Batch</b>8 images<span class="spacer"></span><button class="btn ghost" style="height:28px;font-size:12px">Clear</button></div>
+        <div class="batch-grid">
+          <div class="tile is-gen" style="--ov:38%;--cur:62%"><div class="art art-greenhouse"></div><div class="bars"><i class="ov"></i><i class="cur"></i></div></div>
+          <div class="tile is-gen" style="--ov:0%;--cur:0%"><div class="art art-coast"></div><div class="bars"><i class="ov"></i></div></div>
+          <div class="tile"><div class="art art-greenhouse" style="filter:hue-rotate(-12deg) brightness(.95)"></div></div>
+          <div class="tile is-current"><div class="art art-greenhouse"></div></div>
+          <div class="tile is-starred"><div class="art art-harbor"></div></div>
+          <div class="tile is-hover"><div class="art art-moon"></div></div>
+          <div class="tile"><div class="art art-dune"></div></div>
+          <div class="tile"><div class="art art-coast"></div></div>
+        </div>
+      </aside>
+
+      <!-- #t2i_bottom_bar -->
+      <section class="panel lib">
+        <div class="lib-h">
+          <span class="model-chip"><em>Model</em><b>juggernautXL_v9</b><svg class="i sm" style="color:var(--text-soft)"><use href="#i-down"/></svg></span>
+          <nav class="tabs-line">
+            <a class="active">History</a><a>Presets</a><a class="is-hover">Models</a><a>VAEs</a><a>LoRAs</a><a>Embeddings</a><a>ControlNets</a><a>Wildcards</a><a>Tools</a>
+          </nav>
+          <div class="tools">
+            <span class="field select" style="width:128px">Thumbnails<svg class="i sm"><use href="#i-down"/></svg></span>
+            <span class="field" style="width:200px"><svg class="i sm" style="color:var(--text-soft)"><use href="#i-search"/></svg><span class="ph">Filter…</span></span>
+            <span class="field select" style="width:112px">Sort: Name<svg class="i sm"><use href="#i-down"/></svg></span>
+          </div>
+        </div>
+        <div class="lib-b">
+          <div class="tree">
+            <div><svg class="i sm"><use href="#i-folder"/></svg>Root</div>
+            <div class="sub sel"><svg class="i sm"><use href="#i-folder"/></svg>2026-12-13</div>
+            <div class="sub"><svg class="i sm"><use href="#i-folder"/></svg>2026-12-12</div>
+            <div class="sub"><svg class="i sm"><use href="#i-folder"/></svg>2026-12-09</div>
+          </div>
+          <div class="thumbs">
+            <div class="tile" style="width:234px"><div class="art art-greenhouse"></div></div>
+            <div class="tile" style="width:121px"><div class="art art-portrait"></div></div>
+            <div class="tile is-starred" style="width:234px"><div class="art art-harbor"></div></div>
+            <div class="tile" style="width:156px"><div class="art art-bloom"></div></div>
+            <div class="tile" style="width:234px"><div class="art art-moon"></div></div>
+            <div class="tile" style="width:121px"><div class="art art-forest"></div></div>
+            <div class="tile" style="width:234px"><div class="art art-cabin"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <ol class="notes">
+    <li><span class="pin" style="position:static">1</span><div><b>Quiet top bar</b><p>Tabs are text on the canvas; the active tab gets a faint fill, not a colour. The queue status from <code>#num_jobs_span</code> becomes the only accent in the bar.</p></div></li>
+    <li><span class="pin" style="position:static">2</span><div><b>Parameter sidebar</b><p>Open groups sit on a subtle inset card. Toggleable groups get a real switch (restyled <code>.auto-symbol</code>), and values are tabular inline fields.</p></div></li>
+    <li><span class="pin" style="position:static">3</span><div><b>Image stage</b><p>The stage has no panel fill: the image floats on the darkest surface with one long soft shadow. Metadata and actions share a single low-contrast line under it.</p></div></li>
+    <li><span class="pin" style="position:static">4</span><div><b>Prompt dock</b><p><code>#alt_prompt_region</code> becomes a raised card. Generate is the only solid accent fill in the UI; Interrupt is a tinted red that dims when idle.</p></div></li>
+    <li><span class="pin" style="position:static">5</span><div><b>Batch rail</b><p>Live tiles blur the preview behind a slow shimmer. Overall progress is accent and step progress is ink, so the two bars stay distinct without neon green.</p></div></li>
+    <li><span class="pin" style="position:static">6</span><div><b>Library bar</b><p>Browser tabs are underlined, not boxed. The model picker reads as a chip, and thumbnails keep their real aspect ratios.</p></div></li>
+  </ol>
+</section>
+
+<!-- ===================================================== PHONES -->
+<div class="sec-label"><h2>Phone</h2><span>412 × 915 CSS px (Galaxy S Ultra class) · core small-window mode (&lt; 768px) with overlays for params (left), batch (right), and library (bottom)</span></div>
+<section class="row row-phones" id="phones">
+
+  <!-- Phone 1: idle -->
+  <figure class="ph-fig" id="phone-idle">
+    <div class="phone">
+      <div class="p-status"><span>21:14</span><span class="sys"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="bat"></span></span></div>
+      <div class="p-top">
+        <span class="p-chip"><svg class="i"><use href="#i-sliders"/></svg>Parameters</span>
+        <span class="spacer"></span>
+        <span class="p-chip"><svg class="i"><use href="#i-grid"/></svg><span class="n">8</span></span>
+      </div>
+      <div class="p-hero">
+        <div class="hero"><div class="art art-lighthouse"></div></div>
+        <span class="p-count">3 / 8<span class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></span></span>
+      </div>
+      <div class="p-dock">
+        <div class="prompt">lighthouse on a basalt cliff at blue hour, beam cutting through sea mist, long exposure, muted film colours</div>
+        <div class="neg"><em>Neg</em>blurry, lowres, watermark, text</div>
+        <div class="act">
+          <button class="btn ghost lg icon"><svg class="i lg"><use href="#i-plus"/></svg></button>
+          <span class="tok">23/75</span>
+          <button class="btn danger is-none lg icon" style="border-radius:16px;width:52px;height:52px"><svg class="i"><use href="#i-stop"/></svg></button>
+          <div class="gen lg"><span class="go">Generate</span><span class="more"><svg class="i"><use href="#i-down"/></svg></span></div>
+        </div>
+      </div>
+      <div class="p-peek">
+        <span class="model-chip"><b>juggernautXL_v9</b><svg class="i sm" style="color:var(--text-soft)"><use href="#i-down"/></svg></span>
+        <nav class="tabs-line"><a>History</a><a>Presets</a><a>Models</a><a>VAEs</a><a>LoRAs</a></nav>
+      </div>
+      <nav class="p-nav">
+        <a><svg class="i lg"><use href="#i-sparkle"/></svg><span class="lbl">Simple</span></a>
+        <a class="active"><svg class="i lg"><use href="#i-image"/></svg><span class="lbl">Generate</span></a>
+        <a><svg class="i lg"><use href="#i-nodes"/></svg><span class="lbl">Comfy Workflow</span></a>
+        <a><svg class="i lg"><use href="#i-tool"/></svg><span class="lbl">Utilities</span></a>
+        <a><svg class="i lg"><use href="#i-user"/></svg><span class="lbl">User</span></a>
+        <a><svg class="i lg"><use href="#i-server"/></svg><span class="lbl">Server</span></a>
+      </nav>
+    </div>
+    <figcaption><b>Generate · idle</b>Top tabs move to a bottom nav, and only the active tab shows its label, so translated labels still fit. The prompt dock's grid is reordered so Generate sits bottom-right under the thumb. The core edge hints become labelled chips. Uses CSS, plus JS for the nav offset.</figcaption>
+  </figure>
+
+  <!-- Phone 2: generating -->
+  <figure class="ph-fig" id="phone-generating">
+    <div class="phone">
+      <div class="p-status"><span>21:15</span><span class="sys"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="bat"></span></span></div>
+      <div class="p-top">
+        <span class="p-chip"><svg class="i"><use href="#i-sliders"/></svg>Parameters</span>
+        <span class="spacer"></span>
+        <span class="chip accent" style="height:32px;font-size:12.5px"><span class="dot"></span>4 current generations</span>
+        <span class="p-chip"><svg class="i"><use href="#i-grid"/></svg><span class="n">12</span></span>
+      </div>
+      <div class="p-hero">
+        <div class="hero" style="background:#15151a">
+          <div class="live"><div class="art art-lighthouse art-preview" style="filter:blur(14px) saturate(.75) brightness(.85)"></div></div>
+          <div class="p-prog" style="--ov:15%"><i></i></div>
+        </div>
+        <div class="p-gen-label" style="--cur:60%"><b>Image 1 of 4 · 60%</b><span class="mini"><i></i></span></div>
+      </div>
+      <div class="p-dock">
+        <div class="prompt">lighthouse on a basalt cliff at blue hour, beam cutting through sea mist, long exposure, muted film colours</div>
+        <div class="neg"><em>Neg</em>blurry, lowres, watermark, text</div>
+        <div class="act">
+          <button class="btn ghost lg icon"><svg class="i lg"><use href="#i-plus"/></svg></button>
+          <span class="tok">23/75</span>
+          <button class="btn danger lg icon" style="border-radius:16px;width:52px;height:52px"><svg class="i"><use href="#i-stop"/></svg></button>
+          <div class="gen lg is-progress" style="--cd-progress:15%"><span class="go">Generate <span class="pct">15%</span></span><span class="more"><svg class="i"><use href="#i-down"/></svg></span></div>
+        </div>
+      </div>
+      <div class="p-peek">
+        <span class="model-chip"><b>juggernautXL_v9</b><svg class="i sm" style="color:var(--text-soft)"><use href="#i-down"/></svg></span>
+        <nav class="tabs-line"><a>History</a><a>Presets</a><a>Models</a><a>VAEs</a><a>LoRAs</a></nav>
+      </div>
+      <nav class="p-nav">
+        <a><svg class="i lg"><use href="#i-sparkle"/></svg><span class="lbl">Simple</span></a>
+        <a class="active"><svg class="i lg"><use href="#i-image"/></svg><span class="lbl">Generate</span></a>
+        <a><svg class="i lg"><use href="#i-nodes"/></svg><span class="lbl">Comfy Workflow</span></a>
+        <a><svg class="i lg"><use href="#i-tool"/></svg><span class="lbl">Utilities</span></a>
+        <a><svg class="i lg"><use href="#i-user"/></svg><span class="lbl">User</span></a>
+        <a><svg class="i lg"><use href="#i-server"/></svg><span class="lbl">Server</span></a>
+      </nav>
+    </div>
+    <figcaption><b>Generate · mid-generation</b>The live preview fills the stage, blurred, with overall progress along its top edge and step progress in the label. Generate fills with overall progress and stays tappable to queue more. Interrupt lights up only while work is running. Uses JS to mirror core progress widths into a CSS variable.</figcaption>
+  </figure>
+
+  <!-- Phone 3: swiping history -->
+  <figure class="ph-fig" id="phone-swipe">
+    <div class="phone">
+      <div class="p-status"><span>21:16</span><span class="sys"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="bat"></span></span></div>
+      <div class="p-top">
+        <span class="p-chip"><svg class="i"><use href="#i-sliders"/></svg>Parameters</span>
+        <span class="spacer"></span>
+        <span class="p-chip"><svg class="i"><use href="#i-grid"/></svg><span class="n">12</span></span>
+      </div>
+      <div class="p-hero">
+        <div class="p-swipe">
+          <div class="track" style="--x:-322px">
+            <div class="hero"><div class="art art-lighthouse"></div></div>
+            <div class="hero"><div class="art art-lighthouse" style="filter:hue-rotate(-14deg) brightness(1.08) saturate(1.1)"></div></div>
+          </div>
+        </div>
+        <span class="p-edge l"><span>core: params</span></span>
+        <span class="p-edge r"><span>core: batch</span></span>
+        <span class="p-touch" style="left:150px;top:250px"></span>
+        <span class="p-count">4 / 12<span class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></span></span>
+      </div>
+      <div class="p-dock">
+        <div class="prompt">lighthouse on a basalt cliff at blue hour, beam cutting through sea mist, long exposure, muted film colours</div>
+        <div class="neg"><em>Neg</em>blurry, lowres, watermark, text</div>
+        <div class="act">
+          <button class="btn ghost lg icon"><svg class="i lg"><use href="#i-plus"/></svg></button>
+          <span class="tok">23/75</span>
+          <button class="btn danger is-none lg icon" style="border-radius:16px;width:52px;height:52px"><svg class="i"><use href="#i-stop"/></svg></button>
+          <div class="gen lg"><span class="go">Generate</span><span class="more"><svg class="i"><use href="#i-down"/></svg></span></div>
+        </div>
+      </div>
+      <div class="p-peek">
+        <span class="model-chip"><b>juggernautXL_v9</b><svg class="i sm" style="color:var(--text-soft)"><use href="#i-down"/></svg></span>
+        <nav class="tabs-line"><a>History</a><a>Presets</a><a>Models</a><a>VAEs</a><a>LoRAs</a></nav>
+      </div>
+      <nav class="p-nav">
+        <a><svg class="i lg"><use href="#i-sparkle"/></svg><span class="lbl">Simple</span></a>
+        <a class="active"><svg class="i lg"><use href="#i-image"/></svg><span class="lbl">Generate</span></a>
+        <a><svg class="i lg"><use href="#i-nodes"/></svg><span class="lbl">Comfy Workflow</span></a>
+        <a><svg class="i lg"><use href="#i-tool"/></svg><span class="lbl">Utilities</span></a>
+        <a><svg class="i lg"><use href="#i-user"/></svg><span class="lbl">User</span></a>
+        <a><svg class="i lg"><use href="#i-server"/></svg><span class="lbl">Server</span></a>
+      </nav>
+    </div>
+    <figcaption><b>Generate · swiping through the batch</b>A horizontal swipe that starts on the image, in the middle two-thirds of the screen, moves to the next or previous image through core's <code>shiftToNextImagePreview()</code>. Dashed areas show the outer sixths, which stay with core's panel gestures. The image follows your finger, so this needs extension JS.</figcaption>
+  </figure>
+
+  <!-- Phone 4: Server -> Users -->
+  <figure class="ph-fig" id="phone-users">
+    <div class="phone">
+      <div class="p-status"><span>21:18</span><span class="sys"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="bat"></span></span></div>
+      <nav class="p-sub scrolled" style="padding-top:10px"><a>Server Info</a><a>Backends</a><a>Server Configuration</a><a class="active">Users</a><a>Extensions</a><a>Logs</a></nav>
+      <div class="p-search field lg"><svg class="i" style="color:var(--text-soft)"><use href="#i-search"/></svg><span class="ph">Filter users/roles…</span></div>
+      <div class="p-scroll">
+        <div class="inner">
+          <div class="lh"><h4>Roles</h4><button class="btn">Add Role</button></div>
+          <div class="list">
+            <div>Owner<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>Admin<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>PowerUser<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>User<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>mobileqa<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>Guest<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div>mobileviewer<svg class="i sm"><use href="#i-right"/></svg></div>
+          </div>
+          <div class="lh"><h4>Users</h4><button class="btn">Add User</button></div>
+          <div class="list">
+            <div><span class="av">l</span>local<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div><span class="av">m</span>mobilereader<svg class="i sm"><use href="#i-right"/></svg></div>
+            <div class="sel"><span class="av">m</span>mobiletester<svg class="i sm"><use href="#i-check"/></svg></div>
+          </div>
+          <div class="detail">
+            <h5>mobiletester</h5>
+            <div class="sub">Password was set by: Admin · Total generation time: 0s</div>
+            <div class="acts">
+              <button class="btn lg">Impersonate User</button>
+              <button class="btn lg">Change User Password</button>
+              <button class="btn lg danger full">Delete User</button>
+            </div>
+            <div class="lbl">OAuth email</div>
+            <div style="display:flex;gap:8px"><span class="field lg is-focus" style="flex:1"><span class="ph">name@example.com</span><span class="caret" style="margin-left:-4px"></span></span><button class="btn lg">Apply</button></div>
+            <div class="set">SaveFiles<span class="switch touch on"></span></div>
+            <div class="set">StarNoFolders<span class="switch touch"></span></div>
+          </div>
+        </div>
+      </div>
+      <nav class="p-nav">
+        <a><svg class="i lg"><use href="#i-sparkle"/></svg><span class="lbl">Simple</span></a>
+        <a><svg class="i lg"><use href="#i-image"/></svg><span class="lbl">Generate</span></a>
+        <a><svg class="i lg"><use href="#i-nodes"/></svg><span class="lbl">Comfy Workflow</span></a>
+        <a><svg class="i lg"><use href="#i-tool"/></svg><span class="lbl">Utilities</span></a>
+        <a><svg class="i lg"><use href="#i-user"/></svg><span class="lbl">User</span></a>
+        <a class="active"><svg class="i lg"><use href="#i-server"/></svg><span class="lbl">Server</span></a>
+      </nav>
+    </div>
+    <figcaption><b>Server → Users · user selected</b>This builds on the stacked layout from the mobile-pass fix. Sub-tabs become scrollable pills. Roles and users become grouped 50px rows, and the selected user is tinted. The detail card puts the destructive action on its own row and uses 44px controls. Uses CSS only; the view is scrolled to the selected user.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================== COMPONENT SHEET -->
+<div class="sec-label"><h2>Component sheet</h2><span>states are rendered statically; hover, focus and press also work live in this file</span></div>
+<section class="row sheet" id="sheet">
+
+  <div class="spec c-5" id="spec-color">
+    <h3>Colour</h3>
+    <p>One accent. Surfaces step up in luminance as they come forward, and lines are translucent white so they sit correctly on any surface.</p>
+    <div class="sw">
+      <figure><div style="background:#0b0b0d"></div><figcaption><b>--background</b>canvas / stage</figcaption></figure>
+      <figure><div style="background:#131316"></div><figcaption><b>--background-panel</b>panels, nav</figcaption></figure>
+      <figure><div style="background:#1b1b1f"></div><figcaption><b>--background-soft</b>raised: dock, cards</figcaption></figure>
+      <figure><div style="background:#24242a"></div><figcaption><b>--cd-surface-3</b>pressed, active pill</figcaption></figure>
+      <figure><div style="background:#f4f2ef"></div><figcaption><b>--text-strong</b>titles, values</figcaption></figure>
+      <figure><div style="background:#d9d6d1"></div><figcaption><b>--text</b>body</figcaption></figure>
+      <figure><div style="background:#8e8a85"></div><figcaption><b>--text-soft</b>labels, meta</figcaption></figure>
+      <figure><div style="background:#5f5c58"></div><figcaption><b>--cd-text-faint</b>placeholder, disabled</figcaption></figure>
+      <figure><div style="background:#e8956b"></div><figcaption><b>--emphasis</b>Generate, progress, focus</figcaption></figure>
+      <figure><div style="background:rgba(232,149,107,.13)"></div><figcaption><b>--cd-accent-tint</b>selected, active nav</figcaption></figure>
+      <figure><div style="background:rgba(229,98,88,.12);box-shadow:0 0 0 1px rgba(229,98,88,.28)"></div><figcaption><b>--danger-button-*</b>Interrupt, Delete</figcaption></figure>
+      <figure><div style="background:#f2c46d"></div><figcaption><b>--star</b>starred images</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="spec c-7" id="spec-type">
+    <h3>Type scale</h3>
+    <p>Inter, which SwarmUI already ships (<code class="mono">fonts/Inter.woff2</code>), uses tabular figures for every number. Monospace is used only for seeds and file paths.</p>
+    <div class="type-row"><span class="k">Display · 28/600</span><span style="font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--text-strong);line-height:1.15">Server Configuration</span><span class="s">-0.02em · page titles</span></div>
+    <div class="type-row"><span class="k">Title · 20/600</span><span style="font-size:20px;font-weight:600;letter-spacing:-0.015em;color:var(--text-strong)">mobiletester</span><span class="s">-0.015em · detail headers</span></div>
+    <div class="type-row"><span class="k">Heading · 15/600</span><span style="font-size:15px;font-weight:600;color:var(--text-strong)">Core Parameters</span><span class="s">group headers</span></div>
+    <div class="type-row"><span class="k">Body · 14/400</span><span style="font-size:14px;color:var(--text)">a quiet glass greenhouse at dusk, overgrown with ferns</span><span class="s">prompts, paragraphs</span></div>
+    <div class="type-row"><span class="k">UI · 13/500</span><span style="font-size:13px;font-weight:500;color:var(--text)">Generate · History · Presets · Upscale 2x</span><span class="s">buttons, tabs, labels</span></div>
+    <div class="type-row"><span class="k">Caption · 12/400</span><span style="font-size:12px;color:var(--text-soft)">Steps 30 · CFG 6.5 · 1216×832 · 41/75</span><span class="s">meta, token count</span></div>
+    <div class="type-row"><span class="k">Mono · 12/400</span><span class="mono" style="font-size:12px;color:var(--text)">1849302217 · raw/2026-12-13/0042.png</span><span class="s">seeds, paths</span></div>
+    <div class="type-row"><span class="k">Phone bump</span><span style="font-size:15px;color:var(--text)">body 15 · UI 14 · inputs 16 (stops iOS focus-zoom)</span><span class="s">.small-window only</span></div>
+  </div>
+
+  <div class="spec c-7" id="spec-buttons">
+    <h3>Buttons</h3>
+    <p>Generate is the only solid accent fill. Secondary and ghost buttons stay neutral, and the danger button only lights up while a generation is running.</p>
+    <div class="grid" style="grid-template-columns:repeat(6, auto);justify-content:start">
+      <div class="cell"><div class="gen"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">default</div></div>
+      <div class="cell"><div class="gen is-hover"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">hover</div></div>
+      <div class="cell"><div class="gen is-active"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">pressed</div></div>
+      <div class="cell"><div class="gen is-focus"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">focus-visible</div></div>
+      <div class="cell"><div class="gen is-progress" style="--cd-progress:62%"><span class="go">Generate <span class="pct">62%</span></span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">generating (JS)</div></div>
+      <div class="cell"><div class="gen is-disabled"><span class="go">Generate</span><span class="more"><svg class="i sm"><use href="#i-down"/></svg></span></div><div class="lab">no backend</div></div>
+
+      <div class="cell"><button class="btn">Add User</button><div class="lab">secondary</div></div>
+      <div class="cell"><button class="btn is-hover">Add User</button><div class="lab">hover</div></div>
+      <div class="cell"><button class="btn is-active">Add User</button><div class="lab">pressed</div></div>
+      <div class="cell"><button class="btn is-focus">Add User</button><div class="lab">focus-visible</div></div>
+      <div class="cell"><button class="btn is-disabled">Add User</button><div class="lab">disabled</div></div>
+      <div class="cell"><button class="btn ghost is-hover"><svg class="i sm"><use href="#i-up"/></svg>Upscale 2x</button><div class="lab">ghost · hover</div></div>
+
+      <div class="cell"><button class="btn danger is-none icon"><svg class="i sm"><use href="#i-stop"/></svg></button><div class="lab">interrupt · idle</div></div>
+      <div class="cell"><button class="btn danger icon"><svg class="i sm"><use href="#i-stop"/></svg></button><div class="lab">interrupt · live</div></div>
+      <div class="cell"><button class="btn danger is-hover">Delete User</button><div class="lab">danger · hover</div></div>
+      <div class="cell"><button class="btn icon" style="width:28px;height:28px"><svg class="i sm"><use href="#i-dice"/></svg></button><div class="lab">seed · 28px</div></div>
+      <div class="cell"><button class="btn lg icon"><svg class="i"><use href="#i-dice"/></svg></button><div class="lab">seed · phone 44px</div></div>
+      <div class="cell"><div class="gen lg" style="width:180px"><span class="go">Generate</span><span class="more"><svg class="i"><use href="#i-down"/></svg></span></div><div class="lab">phone · 52px</div></div>
+    </div>
+    <div class="hint">Hooks: <code>#alt_generate_button</code>, <code>#alt_center_button</code> (modern.css:382-398), <code>.basic-button</code> (site.css:558-593), <code>.interrupt-button</code> / <code>.interrupt-button-none</code> (genpage.css:61-78), <code>.seed-button</code> (modern.css:405-435).</div>
+  </div>
+
+  <div class="spec c-5" id="spec-inputs">
+    <h3>Inputs</h3>
+    <p>Fields are recessed into the canvas, and focus is an accent ring rather than a hard outline.</p>
+    <div class="stack">
+      <div class="inline"><span class="field" style="width:200px"><span class="ph">Filter parameters…</span></span><span class="field is-hover" style="width:200px"><span class="ph">Filter parameters…</span></span></div>
+      <div class="inline"><span class="field is-focus" style="width:200px">ferns<span class="caret"></span></span><span class="field is-invalid" style="width:200px">-3</span></div>
+      <div class="inline" style="justify-content:space-between">
+        <div style="width:200px"><div class="prm-l" style="font-size:13px">Steps<span class="v" style="margin-left:auto">30</span></div><div class="slider" style="--v:30%;margin-top:10px"><div class="track"></div><div class="thumb"></div></div></div>
+        <div style="width:200px"><div class="prm-l" style="font-size:13px">CFG Scale<span class="v" style="margin-left:auto">6.5</span></div><div class="slider is-drag" style="--v:21.6%;margin-top:10px"><div class="track"></div><div class="thumb"></div></div></div>
+      </div>
+      <div class="inline"><span class="field select" style="width:200px">dpmpp_2m<svg class="i sm"><use href="#i-down"/></svg></span><span class="field select" style="width:200px">karras<svg class="i sm"><use href="#i-down"/></svg></span></div>
+      <div class="inline" style="gap:20px;font-size:13px"><span class="inline" style="gap:8px"><span class="switch"></span>off</span><span class="inline" style="gap:8px"><span class="switch on"></span>on</span><span class="inline" style="gap:8px"><span class="switch touch on"></span>phone</span><span class="inline" style="gap:8px"><span class="check on"><svg class="i sm" style="width:12px;height:12px;stroke-width:2.4"><use href="#i-check"/></svg></span>checkbox</span></div>
+    </div>
+    <div class="hint">Hooks: <code>input[type=text]:focus, textarea:focus</code> (site.css:345-348), range vars (site.css:1-14), <code>.auto-symbol</code> group switch (modern.css:239-269), <code>#main_inputs_filter</code> (modern.css:181-191).</div>
+  </div>
+
+  <div class="spec c-4" id="spec-tabs">
+    <h3>Tabs</h3>
+    <p>There are four tab treatments, one per level of the hierarchy.</p>
+    <div class="stack">
+      <div><div class="tabs-top"><a>Simple</a><a class="active">Generate</a><a class="is-hover">Utilities</a><a class="is-focus">User</a></div><div class="lab" style="text-align:left">top · active / hover / focus</div></div>
+      <div style="height:40px;border-bottom:1px solid var(--light-border)"><nav class="tabs-line" style="height:40px"><a class="active">History</a><a class="is-hover">Presets</a><a>Models</a><a>LoRAs</a></nav></div>
+      <div class="p-sub" style="padding:0;mask-image:none;-webkit-mask-image:none"><a>Backends</a><a class="active">Users</a><a>Logs</a></div>
+      <div><div class="pnav-demo"><a class="active"><svg class="i lg"><use href="#i-image"/></svg>Generate</a><a class="is-press"><svg class="i lg"><use href="#i-nodes"/></svg></a><a><svg class="i lg"><use href="#i-server"/></svg></a></div><div class="lab" style="text-align:left">phone nav · active / pressed / idle</div></div>
+    </div>
+    <div class="hint">Hooks: <code>.nav-tabs .nav-link(.active|:hover)</code> (modern.css:90-127), <code>#bottombartabcollection</code> (modern.css:452-455).</div>
+  </div>
+
+  <div class="spec c-4" id="spec-cards">
+    <h3>Cards</h3>
+    <p>Image tiles keep their image edge-to-edge, and state is carried by a ring, never by a fill.</p>
+    <div class="grid" style="grid-template-columns:repeat(3, 1fr)">
+      <div class="cell"><div class="tile" style="width:100%;aspect-ratio:1"><div class="art art-dune"></div></div><div class="lab">default</div></div>
+      <div class="cell"><div class="tile is-hover" style="width:100%;aspect-ratio:1"><div class="art art-forest"></div></div><div class="lab">hover</div></div>
+      <div class="cell"><div class="tile is-current" style="width:100%;aspect-ratio:1"><div class="art art-greenhouse"></div></div><div class="lab">current</div></div>
+      <div class="cell"><div class="tile is-starred" style="width:100%;aspect-ratio:1"><div class="art art-harbor"></div></div><div class="lab">starred</div></div>
+      <div class="cell"><div class="tile is-gen" style="width:100%;aspect-ratio:1;--ov:45%;--cur:70%"><div class="art art-coast"></div><div class="bars"><i class="ov"></i><i class="cur"></i></div></div><div class="lab">generating</div></div>
+      <div class="cell"><div class="tile is-failed" style="width:100%;aspect-ratio:1"><div class="art art-moon"></div><span class="msg">Failed</span></div><div class="lab">failed</div></div>
+    </div>
+    <div class="inline" style="margin-top:18px;align-items:flex-start">
+      <div class="model-card sel"><div class="tile"><div class="art art-cabin"></div></div><div class="b"><b>juggernautXL_v9</b><span>Stable Diffusion XL</span></div></div>
+    </div>
+    <div class="hint">Hooks: <code>.image-block*</code> (genpage.css:272-371; modern.css:496-505), <code>.model-block</code> (modern.css:507-509).</div>
+  </div>
+
+  <div class="spec c-4" id="spec-progress">
+    <h3>Progress</h3>
+    <p>There is one progress language at three sizes, and it always shows the same two values: overall progress in accent and the current step in ink.</p>
+    <div class="stack">
+      <div><div class="gen lg is-progress" style="--cd-progress:62%;width:100%"><span class="go">Generate <span class="pct">62%</span></span><span class="more"><svg class="i"><use href="#i-down"/></svg></span></div><div class="lab" style="text-align:left">Generate button fill · overall (JS)</div></div>
+      <div class="inline" style="gap:16px;align-items:flex-start">
+        <div class="tile is-gen" style="width:120px;aspect-ratio:3/2;--ov:62%;--cur:35%"><div class="art art-greenhouse"></div><div class="bars"><i class="ov"></i><i class="cur"></i></div></div>
+        <div style="flex:1;font-size:12px;color:var(--text-soft)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Overall</span><span class="tnum" style="color:var(--text)">62%</span></div>
+          <div class="prog-line" style="--w:62%"><i></i></div>
+          <div style="display:flex;justify-content:space-between;margin:12px 0 6px"><span>Current step</span><span class="tnum" style="color:var(--text)">35%</span></div>
+          <div class="prog-line" style="--w:35%"><i style="background:var(--green)"></i></div>
+        </div>
+      </div>
+      <div class="inline"><span class="chip accent"><span class="dot"></span>4 current generations, 1 running</span><span class="chip">Loading model…</span></div>
+      <div><div class="prog-line indet"><i></i></div><div class="lab" style="text-align:left">indeterminate · model load / queued</div></div>
+    </div>
+    <div class="hint">Hooks: <code>.image-preview-progress-overall/-current</code> (genpage.css:1908-1939), <code>--green</code> (modern.css:18), <code>.loading-spinner</code> (genpage.css:337-348).</div>
+  </div>
+
+</section>
+</body>
+</html>
