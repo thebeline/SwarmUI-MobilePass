@@ -11,10 +11,6 @@ class CalmDarkTheme {
         this.active = false;
         /** localStorage key for the opt-in phone bottom navigation. */
         this.bottomNavKey = 'calm_dark_bottom_nav';
-        /** localStorage key holding the bottomSectionBarPos applied by the first-run History height (J6). */
-        this.historyDefaultKey = 'calm_dark_history_default_applied';
-        /** First-run height of the History body on desktop, in px (tokens.md D13). */
-        this.historyDefaultPx = 176;
         /** Start point of a possible release-to-select swipe (J2), or null. */
         this.swipeStart = null;
         /** Clicks on the stage are swallowed until this time, after a committed swipe. */
@@ -78,12 +74,6 @@ class CalmDarkTheme {
         this.decorateEdgeHints();
         this.ensureLibraryButton();
         this.ensureNavToggle();
-        if (active) {
-            this.applyHistoryDefault();
-        }
-        else if (wasActive) {
-            this.revertHistoryDefault();
-        }
         this.refresh();
         this.markUserAdminSelection();
         if (navChanged || active != wasActive) {
@@ -360,28 +350,6 @@ class CalmDarkTheme {
         this.navToggle = wrap;
     }
 
-    /** J6: on desktop first run only, give History a 176px body instead of the native 49vh (layout.js:804-827). */
-    applyHistoryDefault() {
-        if (genTabLayout.isSmallWindow || localStorage.getItem(this.historyDefaultKey) || genTabLayout.bottomSectionBarPos != -1 || genTabLayout.bottomShut) {
-            return;
-        }
-        let info = getRequiredElementById('bottom_info_bar').offsetHeight;
-        let tabs = getRequiredElementById('bottombartabcollection').offsetHeight;
-        // Core sizes the bottom bar as (bottomSectionBarPos - 45px).
-        genTabLayout.bottomSectionBarPos = this.historyDefaultPx + info + tabs + 45;
-        localStorage.setItem(this.historyDefaultKey, `${genTabLayout.bottomSectionBarPos}`);
-        genTabLayout.reapplyPositions();
-    }
-
-    /** Switching away from Calm Dark hands back core's native History height, unless the user has dragged it since. */
-    revertHistoryDefault() {
-        let applied = parseInt(localStorage.getItem(this.historyDefaultKey) || '0');
-        if (applied > 0 && genTabLayout.bottomSectionBarPos == applied) {
-            genTabLayout.bottomSectionBarPos = -1;
-            genTabLayout.reapplyPositions();
-        }
-    }
-
     /** Re-runs core's layout when the in-flow phone status bar changes height. */
     onStatusBarChange() {
         if (!this.active || !genTabLayout.isSmallWindow) {
@@ -439,6 +407,15 @@ class CalmDarkTheme {
 }
 
 let calmDarkTheme = new CalmDarkTheme();
+
+// One-time cleanup: an earlier build kept a first-run History height sentinel here. Only that key is removed;
+// SwarmUI's own barspot_* layout state is never touched.
+try {
+    localStorage.removeItem('calm_dark_history_default_applied');
+}
+catch (e) {
+    console.warn('Calm Dark: could not clear an old localStorage key', e);
+}
 
 if (typeof swarmHasLoaded != 'undefined' && swarmHasLoaded) {
     calmDarkTheme.init();

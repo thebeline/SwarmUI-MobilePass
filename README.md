@@ -18,7 +18,7 @@ On Windows use `launch-windows-dev.ps1`. SwarmUI v0.9.8.4 also compiles new thir
 
 ## Enable Calm Dark
 
-Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The theme applies straight away and is remembered per user. Pick **Modern Dark** to go back; Calm Dark removes everything it added, including its first-run History height (unless you have dragged that splitter since).
+Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The theme applies straight away and is remembered per user. Pick **Modern Dark** to go back; Calm Dark removes everything it added. It never changes SwarmUI's stored panel sizes, so History keeps its native height and any splitter position you set.
 
 ## Phone bottom navigation
 
