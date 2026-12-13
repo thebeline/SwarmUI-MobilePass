@@ -10,7 +10,7 @@ Mobile Pass is a SwarmUI extension with two layers:
 From the root of your SwarmUI checkout, clone this repository into `src/Extensions/MobilePass`, stop SwarmUI, then start it with the rebuild launcher. For example, on Linux:
 
 ```sh
-git clone /path/to/swarmui-mobile src/Extensions/MobilePass
+git clone https://github.com/thebeline/SwarmUI-MobilePass src/Extensions/MobilePass
 ./launch-linux-dev.sh
 ```
 
