@@ -1,6 +1,8 @@
 /* Calm Dark: a theme for SwarmUI, registered by MobilePass.cs after
-   css/themes/modern.css and css/themes/modern_dark.css, so it loads last and
-   wins ties (src/Core/WebServer.cs:96-108, src/Pages/Shared/_Layout.cshtml:7-30).
+   css/themes/modern.css, so it loads last and wins ties (src/Core/WebServer.cs:96-108,
+   src/Pages/Shared/_Layout.cshtml:7-30). It defines every variable modern_dark.css does,
+   so it does not need that sheet: a path list that contained Modern Dark's would stop a
+   live switch back to Modern Dark from unloading Calm Dark (settings_editor.js:167-171).
    Build spec: design/tokens.md (revision 2). Paths are relative to src/wwwroot/
    and line numbers refer to SwarmUI v0.9.8.4 (a62f90d).
 
@@ -23,6 +25,7 @@
     --background-danger: #1f1113;
     --background-gray-danger: #2a1618;
     --popup-back: #1b1b1f;
+    --popup-front: #f4f2ef;
     --cd-surface-3: #24242a;
     --cd-utility: #151519;
 

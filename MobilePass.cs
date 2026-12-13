@@ -17,6 +17,9 @@ public class MobilePass : Extension
     public override void OnInit()
     {
         // Must run after WebServer.PreInit, which clears the theme list (src/Core/Program.cs:321-323, src/Core/WebServer.cs:111-113).
-        Program.Web.RegisterTheme(new("calm_dark", "Calm Dark", ["css/themes/modern.css", "css/themes/modern_dark.css", $"ExtensionFile/{ExtensionName}/Assets/calm-dark.css"], true));
+        // modern_dark.css is deliberately not listed: calm-dark.css defines all of its variables, and a path list that
+        // contains Modern Dark's would stop a live switch back to Modern Dark from unloading Calm Dark
+        // (src/wwwroot/js/genpage/helpers/settings_editor.js:167-171).
+        Program.Web.RegisterTheme(new("calm_dark", "Calm Dark", ["css/themes/modern.css", $"ExtensionFile/{ExtensionName}/Assets/calm-dark.css"], true));
     }
 }
