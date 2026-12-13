@@ -555,7 +555,6 @@ select:disabled {
     outline: 1px solid var(--cd-matte);
     outline-offset: 0;
     box-shadow: none;
-    filter: none;
 }
 
 .current_image_placeholder #current_image_img {
@@ -880,7 +879,9 @@ select:disabled {
 }
 
 #alt_generate_button,
-#alt_center_button {
+#alt_center_button,
+#Text2Image #alt_generate_button,
+#Text2Image #alt_center_button {
     background: var(--cd-accent);
     color: var(--emphasis-text) !important;
     border: 1px solid var(--cd-accent) !important;
@@ -904,14 +905,14 @@ select:disabled {
     font-size: 12px;
 }
 
-#alt_generate_button:hover,
-#alt_center_button:hover {
+#Text2Image #alt_generate_button:hover,
+#Text2Image #alt_center_button:hover {
     background: var(--cd-accent-hover);
     color: var(--emphasis-text) !important;
 }
 
-#alt_generate_button:active,
-#alt_center_button:active {
+#Text2Image #alt_generate_button:active,
+#Text2Image #alt_center_button:active {
     background: var(--cd-accent-press);
 }
 
@@ -985,7 +986,9 @@ body:has(#top_status_bar.status-bar-error) #alt_center_button {
     outline-color: rgba(255, 255, 255, 0.24);
 }
 
-.image-block.image-block-current img {
+/* Current: a 2px peach ring at 2px offset on the tile itself, so a blurred placeholder
+   (whose img carries a filter) still shows it. */
+.image-block.image-block-current {
     outline: 2px solid var(--cd-accent);
     outline-offset: 2px;
 }
@@ -1543,6 +1546,7 @@ table {
 /* Peek: one quiet row for the model and queue (D11). */
 .small-window #bottom_info_bar {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
     min-height: 28px;
@@ -1553,9 +1557,14 @@ table {
 }
 
 .small-window #bottom_info_bar .bottom-info-bar-component {
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.small-window #bottom_info_bar .bottom-info-bar-component:has(.num_jobs_span) {
+    flex: 1 1 0;
 }
 
 .cd-library-button {
