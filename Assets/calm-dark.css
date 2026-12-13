@@ -1,0 +1,1776 @@
+/* Calm Dark: a theme for SwarmUI, registered by MobilePass.cs after
+   css/themes/modern.css and css/themes/modern_dark.css, so it loads last and
+   wins ties (src/Core/WebServer.cs:96-108, src/Pages/Shared/_Layout.cshtml:7-30).
+   Build spec: design/tokens.md (revision 2). Paths are relative to src/wwwroot/
+   and line numbers refer to SwarmUI v0.9.8.4 (a62f90d).
+
+   Rules of the palette: solid peach only on the Generate split button; thin
+   peach only for the focus outline and the current-selection marker. Everything
+   else is neutral. No texture, glow, gradient or looping animation. */
+
+/* ===== Tokens (tokens.md: Colour, Type, Shape and space) ===== */
+
+:root {
+    /* Read by Assets/calm-dark.js to know the theme is active. */
+    --cd-theme: calm-dark;
+
+    /* Surfaces: modern_dark.css:2-3,10,16-17 */
+    --background: #0b0b0d;
+    --background-panel: #131316;
+    --background-panel-subtle: transparent;
+    --background-soft: #1b1b1f;
+    --background-gray: #1b1b1f;
+    --background-danger: #1f1113;
+    --background-gray-danger: #2a1618;
+    --popup-back: #1b1b1f;
+    --cd-surface-3: #24242a;
+    --cd-utility: #151519;
+
+    /* Lines: modern_dark.css:5-6,19; modern.css:16 */
+    --light-border: rgba(255, 255, 255, 0.06);
+    --shadow: rgba(255, 255, 255, 0.06);
+    --border-color: rgba(255, 255, 255, 0.10);
+    --button-border: rgba(255, 255, 255, 0.08);
+    --cd-matte: #34343a;
+
+    /* Ink: modern_dark.css:8-9,11-12. --text-color is used at modern.css:115-118
+       but Modern Dark never defines it. */
+    --text-strong: #f4f2ef;
+    --text: #d9d6d1;
+    --text-color: var(--text-strong);
+    --text-soft: #92908d;
+    --button-foreground-disabled: #5f5c58;
+    --cd-text-disabled: #5f5c58;
+
+    /* Accent. Core uses --emphasis in about 60 places (sliders, toggles, hovers, splitters,
+       resource meters, primary buttons...), so it is set to neutral ink here and the peach
+       lives in --cd-accent, which only Generate, the focus outline and the current-selection
+       markers read. This enforces the peach budget even when core adds new --emphasis uses.
+       (tokens.md maps peach to --emphasis; this keeps the same visible result with no leaks.) */
+    --cd-accent: #e8956b;
+    --emphasis: #d9d6d1;
+    --emphasis-soft: #d9d6d1;
+    --emphasis-text: #1c110b;
+    --cd-accent-hover: #f0a782;
+    --cd-accent-press: #d6845b;
+
+    /* Buttons: modern_dark.css:15,20; modern.css:29 (needs !important there too).
+       --button-shadow is used at modern.css:43-48,246 but never defined. */
+    --button-background: #202024;
+    --button-text: #e9e6e2;
+    --button-background-hover: #2a2a30 !important;
+    --button-foreground-hover: #f4f2ef;
+    --button-background-disabled: #18181b;
+    --button-shadow: none;
+
+    /* Danger: modern.css:19-23 */
+    --danger-button-background: rgba(229, 98, 88, 0.12);
+    --danger-button-background-hover: rgba(229, 98, 88, 0.22);
+    --danger-button-foreground: #f19a90;
+    --danger-button-foreground-hover: #f19a90;
+    --danger-button-border: rgba(229, 98, 88, 0.28);
+
+    /* Selection washes derive from --emphasis in modern.css:32-35; keep them neutral. */
+    --box-selected-background: rgba(255, 255, 255, 0.06);
+    --box-selected-background-stronger: rgba(255, 255, 255, 0.08);
+    --box-selected-border: rgba(255, 255, 255, 0.24);
+    --box-selected-border-stronger: rgba(255, 255, 255, 0.24);
+    --qbutton: var(--text-soft);
+
+    /* Range and toggles: modern_dark.css:21-22; site.css:1-14 */
+    --range-track-color: #26262c;
+    --range-value-color: #d9d6d1;
+    --range-thumb-color: #f4f2ef;
+    --range-thumb-color-hover: #ffffff;
+    --toggle-background: #2b2b31;
+    --toggle-thumb-color: #92908d;
+    --toggle-thumb-active: #0b0b0d;
+    --toggle-thumb-hover: #b3b0ac;
+    --toggle-thumb-active-hover: #24242a;
+
+    /* Misc: site.css:15,22; modern.css:36,39-40 */
+    --star: #f2c46d;
+    --noise-image: none;
+    --panel-gap: 6px;
+    --scrollbar: rgba(255, 255, 255, 0.12);
+    --font-monospace: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* Shape and motion */
+    --cd-radius-panel: 4px;
+    --cd-radius-control: 6px;
+    --cd-gutter: 16px;
+    --cd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Phone geometry contract (only read when the bottom nav is enabled). */
+    --cd-nav-h: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== Type (tokens.md: Type) ===== */
+
+/* Extend modern.css:69-79 to the whole page through Bootstrap's body family (site.css:58-63). */
+body {
+    --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Unifont;
+    --bs-body-font-family: var(--bs-font-sans-serif);
+    font-family: var(--bs-body-font-family);
+    font-size: 13px;
+    line-height: 18px;
+    background-color: var(--background);
+    background-image: none;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--text-strong);
+    text-decoration-color: rgba(244, 242, 239, 0.4);
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: #ffffff;
+    text-decoration-color: currentColor;
+}
+
+/* ===== Focus (tokens.md: States, Focus) ===== */
+
+:focus-visible {
+    outline: 2px solid var(--cd-accent) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+/* site.css:345-348 draws a 1px accent outline on every focused field. */
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--border-color);
+    box-shadow: none;
+}
+
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="password"]:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--cd-accent);
+    outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--text);
+}
+
+.form-check-input:checked {
+    background-color: var(--text);
+    border-color: var(--text);
+}
+
+/* ===== Fields ===== */
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+textarea,
+select,
+.auto-text,
+.auto-dropdown,
+.form-control,
+.form-select {
+    background-color: var(--background);
+    color: var(--text-strong);
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    transition: border-color 120ms var(--cd-ease);
+}
+
+input[type="text"]:hover,
+input[type="number"]:hover,
+textarea:hover,
+select:hover {
+    border-color: var(--border-color);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-soft);
+    opacity: 1;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+    color: var(--cd-text-disabled);
+}
+
+.select2-container--bootstrap-5 .select2-selection,
+.select2-container--bootstrap-5 .select2-dropdown {
+    background-color: var(--background);
+    border-color: var(--light-border);
+    border-radius: var(--cd-radius-control);
+}
+
+.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected,
+.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option[aria-selected="true"]:not(.select2-results__option--highlighted) {
+    background-color: var(--cd-surface-3);
+    color: var(--text-strong);
+}
+
+/* ===== Buttons (tokens.md: States) ===== */
+
+/* site.css:558-593 and modern.css:43-48. Seed and new-layer buttons keep core's icon sizing. */
+.basic-button:not(.seed-button, .image_editor_newlayer_button),
+#Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button) {
+    background-color: var(--button-background);
+    color: var(--button-text);
+    border: 1px solid var(--button-border);
+    border-radius: var(--cd-radius-control);
+    box-shadow: none;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 18px;
+    min-height: 32px;
+    padding: 6px 12px;
+    transition: background-color 120ms var(--cd-ease), color 120ms var(--cd-ease);
+}
+
+.basic-button:hover {
+    background-color: var(--button-background-hover);
+    color: var(--button-foreground-hover);
+}
+
+.basic-button:active {
+    background-color: var(--cd-surface-3);
+}
+
+.basic-button:disabled {
+    background-color: var(--button-background-disabled);
+    color: var(--cd-text-disabled);
+}
+
+/* Dirty-settings Save is a neutral primary, not peach (tokens.md U14). */
+.basic-button.btn-primary {
+    background-color: var(--text-strong);
+    border-color: var(--text-strong);
+    color: var(--background) !important;
+}
+
+.basic-button.btn-primary:hover {
+    background-color: #ffffff;
+}
+
+/* Destructive actions stay distinct (critique Preserve). */
+.basic-button[onclick*="delete" i],
+.basic-button[onclick*="Delete"],
+.interrupt-button {
+    background-color: var(--danger-button-background);
+    color: var(--danger-button-foreground) !important;
+    border: 1px solid var(--danger-button-border);
+}
+
+.basic-button[onclick*="delete" i]:hover,
+.interrupt-button:hover {
+    background-color: var(--danger-button-background-hover);
+    color: var(--danger-button-foreground-hover) !important;
+}
+
+/* Interrupt idle: genuinely inert (genpage.css:71-74; toggled at js/genpage/main.js:80). */
+.interrupt-button.interrupt-button-none {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--cd-text-disabled) !important;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.btn-close {
+    filter: invert(1) grayscale(1) brightness(0.8);
+}
+
+/* ===== Tabs (tokens.md: D1, D12, U1) ===== */
+
+/* modern.css:54-57,90-127 */
+.nav-tabs {
+    background-color: transparent;
+    background-image: none;
+    border-bottom: 1px solid var(--light-border);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.nav-tabs .nav-item a,
+.nav-tabs .nav-link {
+    padding: 10px 14px;
+}
+
+.nav-tabs .nav-link,
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:hover {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-soft);
+    font-weight: 500;
+    transition: color 120ms var(--cd-ease);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--text-strong);
+    box-shadow: inset 0 -2px 0 var(--text-strong);
+}
+
+#toptablist {
+    margin-bottom: var(--panel-gap);
+}
+
+/* Quick Tools (GenerateTab.cshtml:143; modern.css:139-149) as a 32px ghost button. */
+.t2i-area-quicktools {
+    margin-top: 0;
+    padding: 6px 12px !important;
+    min-height: 32px;
+    background-color: transparent;
+    color: var(--text-soft);
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--cd-radius-control) !important;
+    box-shadow: none !important;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.t2i-area-quicktools:hover {
+    color: var(--text-strong);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Core places it from rootTop (layout.js:693); centre it in the 38px tab row instead. */
+.large-window .t2i-area-quicktools {
+    top: 3px !important;
+}
+
+/* ===== Panels (tokens.md: Shape and space; D3, D4, D8) ===== */
+
+/* modern.css:54-57 */
+#inputsidebartab_content,
+#rightsidebarcontent,
+#t2i_bottom_bar,
+.browser-folder-tree-container,
+.browser-fullcontent-container {
+    background-color: var(--background-panel);
+    background-image: none;
+    border-radius: var(--cd-radius-panel);
+}
+
+/* The stage is canvas, not a panel. */
+#currentimagecontent {
+    background-color: var(--background);
+    background-image: none;
+}
+
+.current_image {
+    border: none;
+}
+
+/* Native splitters keep their hit area; quiet line on hover (modern.css:155-161; genpage.css:84-89). */
+.splitter-bar {
+    background-color: var(--background) !important;
+}
+
+.large-window .splitter-bar:hover {
+    background-color: var(--cd-matte) !important;
+    box-shadow: none;
+}
+
+.t2i-split-quickbutton {
+    color: var(--text-soft);
+    background-color: transparent;
+}
+
+/* ===== Parameters (tokens.md: D3; Shape and space) ===== */
+
+#main_inputs_filter {
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    background: var(--background);
+    margin-bottom: 8px;
+    padding: 6px 10px;
+}
+
+#main_inputs_filter:focus {
+    border: 1px solid var(--border-color);
+}
+
+.clear_input_icon {
+    color: var(--text-soft);
+}
+
+/* modern.css:198-209: no card in a card. One hairline divides groups. */
+.input-group {
+    border-top: 1px solid var(--light-border);
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+.input-group.input-group-open {
+    border: none;
+    border-top: 1px solid var(--light-border);
+}
+
+.input-group.input-group-open .input-group-content {
+    background-color: transparent;
+    border-radius: 0 !important;
+}
+
+.input-group .input-group-content {
+    margin-top: 4px;
+}
+
+.input-group .input-group-content > div {
+    padding: 4px 2px;
+}
+
+.input-group .header-label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.input-group .input-group-header {
+    color: var(--text);
+}
+
+.input-group .input-group-header-shrinkable:hover .header-label {
+    color: #ffffff;
+}
+
+.auto-symbol {
+    background: transparent;
+    color: var(--text-soft) !important;
+    width: 20px;
+    font-size: 10px;
+    margin-right: 6px;
+}
+
+.input-group .input-group-header:hover .auto-symbol {
+    background-color: transparent;
+    color: var(--text-strong) !important;
+}
+
+.input-group-header-activated .auto-symbol,
+.input-group-header-activated:hover .auto-symbol {
+    background: transparent !important;
+}
+
+.header-label-counter {
+    color: var(--text-soft);
+}
+
+.auto-input-name,
+.auto-input-name .translate {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+/* Help "?" chips: quiet ink (modern.css:59-67). */
+.auto-input-qbutton {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: var(--text-soft) !important;
+    background: transparent;
+}
+
+.auto-input-qbutton:hover {
+    color: var(--text-strong) !important;
+    border-color: var(--text-soft) !important;
+}
+
+/* Parameter value fields: aligned figures, active ink. */
+.auto-slider-number,
+.auto-number,
+.auto-input input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-strong);
+    background: transparent;
+    border-color: transparent;
+}
+
+.auto-slider-number:hover,
+.auto-input input[type="number"]:hover {
+    border-color: var(--border-color);
+}
+
+.input-group .auto-text {
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+}
+
+.advanced_input_checkbox {
+    color: var(--text-soft);
+    background-color: var(--background-panel);
+    border-top: 1px solid var(--light-border);
+}
+
+/* Slider: site.css:1139-1199. The fill is the wrapper gradient from --range-value-color (now neutral). */
+
+/* Switches (site.css:1202-1259): neutral on-state, not peach. */
+.auto-slider-toggle-content {
+    box-shadow: none;
+}
+
+.auto-slider-toggle:checked + .auto-slider-toggle-content {
+    background: var(--text);
+}
+
+/* ===== Image stage (tokens.md: Image stage; D4-D7) ===== */
+
+/* genpage.css:206-228; modern.css:291-326 */
+.current_image {
+    padding: var(--cd-gutter);
+    padding-right: var(--cd-gutter);
+}
+
+.current_image_small {
+    gap: 0;
+    padding-top: var(--cd-gutter) !important;
+    padding-bottom: var(--cd-gutter);
+}
+
+.current-image-img,
+#current_image_img {
+    object-fit: contain;
+    object-position: center top;
+}
+
+#current_image_img {
+    border-radius: 4px;
+    outline: 1px solid var(--cd-matte);
+    outline-offset: 0;
+    box-shadow: none;
+    filter: none;
+}
+
+.current_image_placeholder #current_image_img {
+    filter: blur(10px);
+}
+
+/* Live previews are drawn 8x and letterboxed (currentimagehandler.js:1061-1064), so a matte
+   would frame the letterbox, not the pixels. */
+#current_image_img[data-preview-grow="true"] {
+    outline: none;
+}
+
+/* Spinners: neutral ink (site.css:777-790). On image tiles the bars carry progress, and
+   nothing loops next to the pixels. */
+.loading-spinner div {
+    border-color: var(--text-soft) transparent transparent transparent;
+}
+
+.image-block .loading-spinner-parent {
+    display: none;
+}
+
+/* Utility row (created by calm-dark.js, below the pixels, never over them). */
+.cd-utility-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 28px;
+    width: 100%;
+    margin: 8px 0 0;
+    color: var(--text-soft);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.cd-utility-row[hidden] {
+    display: none;
+}
+
+.cd-status {
+    grid-column: 1;
+    justify-self: start;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cd-pager {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cd-pager[hidden] {
+    display: none;
+}
+
+.cd-pager-count {
+    min-width: 4.5em;
+    text-align: center;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.cd-pager-button {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: var(--cd-radius-control);
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 18px;
+    line-height: 28px;
+}
+
+/* 44x44 hit area around a 28px glyph box (tokens.md: Image stage). */
+.cd-pager-button::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+}
+
+.cd-pager-button:hover,
+.cd-pager-button:active {
+    color: var(--text-strong);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Actions row (D6): 32px ghost buttons in 13/18, wrapping. */
+.current-image-buttons {
+    gap: 4px;
+    font-size: 13px;
+}
+
+.current_image_small .current-image-buttons {
+    margin-top: 8px;
+}
+
+.current-image-buttons .basic-button,
+#Text2Image .current-image-buttons .basic-button:not(.image_editor_newlayer_button) {
+    background-color: transparent;
+    color: var(--text);
+    border-color: var(--light-border);
+}
+
+.current-image-buttons .basic-button:hover,
+#Text2Image .current-image-buttons .basic-button:not(.image_editor_newlayer_button):hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-strong);
+}
+
+.current-image-buttons .button-starred-image,
+#Text2Image .current-image-buttons .basic-button.button-starred-image {
+    color: var(--star);
+    border-color: rgba(242, 196, 109, 0.4);
+}
+
+/* Metadata (D7): every block, key in secondary ink, value in active ink, seed in mono. */
+.current-image-data {
+    margin-top: 12px;
+}
+
+.current-image-data .param_view_block,
+.param_view_block {
+    font-size: 12px;
+    line-height: 16px;
+    padding: 2px 6px;
+    margin: 0 2px 4px 0;
+    border: 1px solid var(--light-border);
+    border-radius: 4px;
+    background: transparent;
+}
+
+.param_view_name {
+    color: var(--text-soft);
+}
+
+.param_view {
+    color: var(--text-strong);
+}
+
+.param_view_block:has(.param_view_name[title*="seed" i]) .param_view {
+    font-family: var(--font-monospace);
+}
+
+.prompt-copy-button,
+#Text2Image .prompt-copy-button.basic-button:not(.image_editor_newlayer_button) {
+    min-height: 0;
+    padding: 0 6px;
+    margin-left: 4px;
+    background: transparent;
+    color: var(--text-soft);
+    border-color: transparent;
+}
+
+/* Empty state (tokens.md: Validation): centred on the canvas, 13/18 in secondary ink. */
+.welcome_message,
+#welcome_message {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-soft);
+}
+
+#welcome_message b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* ===== Prompt dock (tokens.md: D9; States) ===== */
+
+/* modern.css:342-398; genpage.css:1533-1617 */
+.alt_prompt_region {
+    background: transparent;
+    border-top: none;
+}
+
+/* The attachment strip (GenerateTab.cshtml:97-100) takes 20px even when empty. */
+.alt_prompt_extra_area:has(> .added-image-area:empty) {
+    display: none;
+}
+
+/* Desktop dock (D9): one raised surface on the 16px gutter, fields inside it.
+   Core offsets the region by the textarea heights + 23px (layout.js:682), so the
+   chrome added here (padding, border, field gap) must stay within that 23px. */
+.large-window .alt_prompt_region {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.large-window .alt_prompt_main_line {
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 var(--cd-gutter);
+    padding: 6px 8px;
+    background: var(--background-soft);
+    border: 1px solid var(--border-color);
+    border-radius: var(--cd-radius-control);
+}
+
+.large-window .alt-text-add-button-wrapper {
+    position: static;
+    width: auto;
+    height: auto;
+}
+
+.large-window .alt-text-add-button,
+.large-window #Text2Image .alt-text-add-button.basic-button {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    margin: 6px 0 0;
+    padding: 0 !important;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.large-window .alt_prompt_textboxes {
+    margin-left: 0;
+}
+
+.large-window .alt_prompt_textboxes br {
+    display: none;
+}
+
+.large-window .alt_prompt_textboxes .alt_prompt_textbox {
+    display: block;
+}
+
+.large-window #alt_negativeprompt_textbox {
+    margin-top: 6px;
+}
+
+/* Token count (GenerateTab.cshtml:105-109) sits inside the dock, under the action buttons. */
+.large-window .alt_prompt_main_line {
+    position: relative;
+}
+
+.large-window .alt-text-tokencount-wrapper {
+    position: absolute !important;
+    left: auto !important;
+    right: 12px;
+    bottom: 8px;
+    width: auto;
+    height: auto;
+    pointer-events: none;
+}
+
+.large-window .alt-text-tokencount {
+    position: static;
+}
+
+.alt_prompt_textbox {
+    background-color: var(--background);
+    color: var(--text-strong);
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    box-shadow: none;
+    font-size: 15px;
+    line-height: 22px;
+    padding: 8px 12px;
+}
+
+.alt_prompt_textbox:hover {
+    border-color: var(--border-color);
+}
+
+#alt_negativeprompt_textbox {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text);
+}
+
+.alt-negativeprompt-textbox-invalid {
+    background-color: var(--background) !important;
+    box-shadow: none;
+    border-color: rgba(229, 98, 88, 0.6) !important;
+}
+
+.alt_prompt_textbox::placeholder {
+    color: var(--text-soft);
+    opacity: 1;
+}
+
+.alt-text-tokencount,
+.auto-input-prompt-tokencount {
+    color: var(--text-soft);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    opacity: 1;
+}
+
+.alt-text-add-button,
+#Text2Image .alt-text-add-button.basic-button {
+    background-color: transparent;
+    color: var(--text-soft);
+    border: 1px solid var(--border-color);
+    border-radius: var(--cd-radius-control) !important;
+    font-weight: 400 !important;
+}
+
+.alt-text-add-button:hover {
+    color: var(--text-strong);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Generate split (tokens.md: Generate, Options segment). Solid, never a meter. */
+.alt-prompt-buttons {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    border-radius: var(--cd-radius-control);
+}
+
+#alt_generate_button,
+#alt_center_button {
+    background: var(--cd-accent);
+    color: var(--emphasis-text) !important;
+    border: 1px solid var(--cd-accent) !important;
+    box-shadow: none;
+    transition: background-color 120ms var(--cd-ease);
+}
+
+#alt_generate_button {
+    margin-left: 0;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+#alt_center_button {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-left: 1px solid rgba(28, 17, 11, 0.18) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    font-size: 12px;
+}
+
+#alt_generate_button:hover,
+#alt_center_button:hover {
+    background: var(--cd-accent-hover);
+    color: var(--emphasis-text) !important;
+}
+
+#alt_generate_button:active,
+#alt_center_button:active {
+    background: var(--cd-accent-press);
+}
+
+#alt_interrupt_button {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    margin-left: 8px;
+    font-size: 20px;
+    border-radius: var(--cd-radius-control);
+}
+
+/* No backend: core reports it as an error status (src/Backends/BackendHandler.cs:131-149,
+   js/genpage/main.js:163-164). Generate looks disabled but stays clickable, so a tap
+   still gets core's own explanation. */
+body:has(#top_status_bar.status-bar-error) #alt_generate_button,
+body:has(#top_status_bar.status-bar-error) #alt_center_button {
+    background: #18181b;
+    color: var(--cd-text-disabled) !important;
+    border-color: var(--button-border) !important;
+}
+
+body:has(#top_status_bar.status-bar-error) #alt_center_button {
+    border-left-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ===== Batch (tokens.md: D8; States: Image tile, Placeholder tile) ===== */
+
+/* genpage.css:255-271; modern.css:151-153 */
+.batch-gear-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--text-soft);
+    background-color: transparent;
+    border-radius: var(--cd-radius-control);
+    line-height: 32px;
+    text-align: center;
+    transition: color 120ms var(--cd-ease), background-color 120ms var(--cd-ease);
+}
+
+.batch-gear-button:hover {
+    color: var(--text-strong);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.current_image_batch_core {
+    padding: 40px 8px 16px;
+}
+
+/* modern.css:496-505; genpage.css:272-371 */
+.image-block {
+    position: relative;
+    border: none;
+    border-radius: 4px;
+    background: transparent !important;
+}
+
+.image-block img {
+    border-radius: 4px;
+    outline: 1px solid var(--cd-matte);
+    outline-offset: -1px;
+}
+
+.image-block:hover {
+    background-color: transparent !important;
+    border: none;
+}
+
+.image-block:hover img {
+    outline-color: rgba(255, 255, 255, 0.24);
+}
+
+.image-block.image-block-current img {
+    outline: 2px solid var(--cd-accent);
+    outline-offset: 2px;
+}
+
+/* Starred: an 8px dot top-right, distinct from current (genpage.css:334-336). */
+.image-block-starred {
+    box-shadow: none;
+}
+
+.image-block-starred::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--star);
+    box-shadow: 0 0 0 2px var(--background);
+    pointer-events: none;
+}
+
+.image-preview-text {
+    color: var(--text-soft);
+}
+
+.model-block-menu-button {
+    color: var(--text-soft);
+}
+
+/* Placeholder: no spinner shimmer; bars sit on the tile bottom (genpage.css:1908-1939). */
+.image-block-placeholder img {
+    filter: blur(5px) saturate(0.6);
+}
+
+.image-preview-progress-wrapper {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    height: 4px;
+    z-index: 2;
+}
+
+.image-preview-progress-inner {
+    position: relative;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.image-preview-progress-overall,
+.lora_extractor_special .image-preview-progress-overall {
+    top: 0;
+    height: 2px;
+    background-color: var(--text-strong);
+}
+
+.image-preview-progress-current,
+.lora_extractor_special .image-preview-progress-current {
+    top: 2px;
+    height: 2px;
+    background-color: var(--text-soft);
+}
+
+.image-block-failed::before,
+.image-block-failed::after {
+    background-color: #f19a90;
+}
+
+/* ===== Info bar and library (tokens.md: D11-D13) ===== */
+
+/* GenerateTab.cshtml:158-164 */
+#bottom_info_bar {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-soft);
+    background: var(--background);
+}
+
+#bottom_info_bar b {
+    font-weight: 500;
+    color: var(--text-soft);
+}
+
+#current_model {
+    font-size: 12px;
+    padding: 2px 6px;
+    color: var(--text-strong);
+}
+
+.num_jobs_span {
+    color: var(--text-soft);
+    font-size: 12px;
+}
+
+/* modern.css:452-455 */
+#bottombartabcollection {
+    border-bottom: 1px solid var(--light-border);
+    background: var(--background);
+}
+
+.browser-header-bar {
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.browser-header-bar select,
+.browser-header-bar input {
+    background-color: var(--background);
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    color: var(--text-strong);
+}
+
+.browser-folder-tree-container {
+    color: var(--text);
+}
+
+.browser-folder-tree-part-selected,
+.browser-folder-tree-container .selected {
+    color: var(--text-strong);
+}
+
+.browser-content-container img {
+    border-radius: 4px;
+}
+
+/* ===== Server, User and Utilities tabs ===== */
+
+.card {
+    background-color: var(--background-panel);
+    border: 1px solid var(--light-border) !important;
+    border-radius: var(--cd-radius-panel);
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--light-border);
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.table,
+table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--light-border);
+    color: var(--text);
+}
+
+.simple-table td {
+    vertical-align: top;
+}
+
+/* Bottom-nav toggle added by calm-dark.js under the Mobile/Desktop Layout selector. */
+.cd-nav-toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.cd-nav-toggle-hint {
+    color: var(--text-soft);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.small-window .cd-nav-toggle label {
+    min-height: 44px;
+}
+
+/* Settings lists (settings_editor.js buildSettingsMenu) on the phone: one 44px row per setting. */
+.small-window .auto-input-flex {
+    min-height: 44px;
+    align-items: center;
+}
+
+.small-window input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+/* Users (tokens.md: U3-U13); genpage.css:2251-2305, modern.css:533-535 */
+.manage-users-right,
+.manage-users-left {
+    background: var(--background-panel);
+    border-radius: var(--cd-radius-panel);
+}
+
+.manage-users-left-title {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-soft);
+    align-self: center;
+}
+
+.manage-users-left-header {
+    align-items: center;
+    padding: 8px 0;
+}
+
+.manage_user_leftbox_content {
+    margin-bottom: 16px;
+}
+
+.admin-user-manage-name {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 16px;
+    border-radius: 0;
+    border-top: 1px solid var(--light-border);
+    background-color: transparent;
+    color: var(--text);
+    box-shadow: none;
+    transition: background-color 120ms var(--cd-ease);
+}
+
+.admin-user-manage-name:first-child {
+    border-top: none;
+}
+
+.admin-user-manage-name:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text-strong);
+}
+
+.admin-user-manage-name:active {
+    background-color: var(--cd-surface-3);
+}
+
+/* Selected row: 2px peach marker, set by calm-dark.js (core exposes no state). */
+.admin-user-manage-name.cd-selected {
+    color: var(--text-strong);
+    box-shadow: inset 2px 0 0 var(--cd-accent);
+}
+
+.admin-user-right-titlebar {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.admin-user-right-titlebar-name {
+    border: none;
+    padding: 0;
+}
+
+.password-set-by-field,
+.total-gen-time-field {
+    color: var(--text-strong);
+}
+
+/* Dirty settings bar (site.css:660-678). */
+.settings_submit_confirmer {
+    background-color: var(--background-soft);
+    border-top: 1px solid var(--light-border);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 18px;
+    height: auto;
+    padding: 12px 16px;
+}
+
+.settings_submit_confirmer button,
+.settings_submit_confirmer .basic-button {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 16px;
+    margin-left: 8px;
+}
+
+/* ===== Status bar, popovers, toasts, modals ===== */
+
+/* site.css:66-108: no looping glow; danger ink on a raised surface. On desktop the
+   bar sits in the empty right side of the tab row and never covers or hides the tabs. */
+.top-status-bar-wrapper {
+    pointer-events: none;
+}
+
+.top-status-bar-wrapper:hover {
+    display: block;
+}
+
+.top-status-bar {
+    animation: none;
+    opacity: 1;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 4px 16px;
+    color: var(--text);
+}
+
+.large-window .top-status-bar:not(:empty) {
+    position: fixed;
+    top: 7px;
+    left: auto;
+    right: 168px;
+    width: auto;
+    max-width: calc(100vw - 640px);
+    padding: 4px 10px;
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+}
+
+.status-bar-error {
+    background-color: var(--background-soft);
+    color: var(--danger-button-foreground);
+    border-bottom: 1px solid var(--danger-button-border);
+}
+
+.large-window .status-bar-error:not(:empty) {
+    border-color: var(--danger-button-border);
+}
+
+.status-bar-warn,
+.status-bar-soft {
+    background-color: var(--background-soft);
+    color: var(--text);
+    border-bottom: 1px solid var(--light-border);
+}
+
+.sui-popover,
+.sui_popover_model {
+    background-color: var(--background-soft);
+    border: 1px solid var(--border-color);
+    border-radius: var(--cd-radius-control);
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+    color: var(--text);
+}
+
+.sui_popover_model_button:hover,
+.sui_popover_model_button.sui_popover_model_button_selected {
+    background-color: var(--cd-surface-3);
+    color: var(--text-strong);
+}
+
+.modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: var(--cd-radius-panel);
+}
+
+.toast,
+.toast-header,
+.toast-body {
+    background-color: var(--background-soft);
+    color: var(--text);
+}
+
+.toast-error-box .toast-body,
+.toast-error-box .toast-header {
+    color: var(--danger-button-foreground);
+}
+
+.version-display {
+    background-color: var(--background);
+    color: var(--text-soft);
+    opacity: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar);
+}
+
+/* ===== Motion ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0ms !important;
+    }
+}
+
+/* =====================================================================
+   Phone (core's small-window mode, genpage.css:2760-3014).
+   ===================================================================== */
+
+/* 16/22 fields prevent iOS focus zoom (tokens.md: Type). */
+.small-window input[type="text"],
+.small-window input[type="number"],
+.small-window input[type="password"],
+.small-window textarea,
+.small-window select {
+    font-size: 16px;
+    line-height: 22px;
+}
+
+/* 16px fields are wider than core's 14px ones; keep them (and their cards) inside the screen. */
+.small-window select,
+.small-window input[type="text"],
+.small-window .card {
+    max-width: 100%;
+}
+
+.small-window .nav-tabs .nav-item a,
+.small-window .nav-tabs .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.small-window .basic-button {
+    min-height: 44px;
+}
+
+/* Stage top band: the Params, Quick Tools and Batch chips live here, above the pixels. */
+.small-window #current_image {
+    padding: 60px var(--cd-gutter) var(--cd-gutter);
+}
+
+.small-window .current_image_small {
+    padding-top: 60px !important;
+}
+
+.small-window #Text2Image #welcome_message {
+    padding-top: 0;
+}
+
+/* Edge chips (tokens.md: Edge chips; genpage.css:2953-2990; created at layout.js:589-596). */
+.small-window .mobile-edge-hint-left,
+.small-window .mobile-edge-hint-right {
+    position: absolute;
+    top: 8px;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    gap: 4px;
+    border-radius: var(--cd-radius-control);
+    border: 1px solid var(--border-color);
+    background: var(--background);
+    color: var(--text);
+    opacity: 1;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+}
+
+.small-window .mobile-edge-hint-left {
+    left: 8px;
+}
+
+.small-window .mobile-edge-hint-right {
+    right: 8px;
+}
+
+.small-window .mobile-edge-hint .cd-chip-glyph {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text-soft);
+}
+
+.small-window .t2i-area-quicktools {
+    position: absolute !important;
+    top: 8px !important;
+    left: 50%;
+    right: auto !important;
+    transform: translateX(-50%);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--background);
+    z-index: 23;
+}
+
+.small-window.mobile-keyboard-open .t2i-area-quicktools {
+    display: none;
+}
+
+/* Dock (tokens.md: Dock order; replaces genpage.css:1619-1630). */
+.small-window #alt_prompt_region {
+    background: var(--background-soft);
+    border-top: 1px solid var(--light-border);
+    padding: 8px var(--cd-gutter) 8px;
+}
+
+.small-window .alt_prompt_main_line {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+        "boxes boxes boxes"
+        "add count buttons";
+    gap: 8px;
+}
+
+.small-window .alt_prompt_textbox {
+    font: 400 16px/22px var(--bs-body-font-family);
+    min-height: 44px;
+    max-height: calc(22px * 4 + 16px);
+    overflow-y: auto;
+    padding: 10px 12px;
+}
+
+.small-window #alt_negativeprompt_textbox {
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.small-window .alt-text-tokencount-wrapper {
+    grid-area: count;
+    position: static !important;
+    width: auto;
+}
+
+.small-window .alt-text-tokencount {
+    font-size: 12px;
+    opacity: 1;
+}
+
+.small-window .alt-text-add-button {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+}
+
+.small-window .alt-prompt-buttons-wrapper {
+    justify-content: flex-end;
+}
+
+.small-window .alt-prompt-buttons {
+    height: 52px;
+    min-height: 52px;
+}
+
+.small-window #alt_generate_button {
+    font-size: 16px;
+}
+
+.small-window #alt_center_button {
+    flex: 0 0 44px;
+    width: 44px;
+}
+
+.small-window #alt_interrupt_button {
+    order: -1;
+    flex: 0 0 44px;
+    width: 44px;
+    margin-left: 0;
+    margin-right: 8px;
+}
+
+/* Peek: one quiet row for the model and queue (D11). */
+.small-window #bottom_info_bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0 8px 0 var(--cd-gutter);
+    white-space: nowrap;
+    overflow: hidden;
+    border-top: 1px solid var(--light-border);
+}
+
+.small-window #bottom_info_bar .bottom-info-bar-component {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cd-library-button {
+    display: none;
+}
+
+.small-window.mobile-panel-bottom-open .alt_prompt_region,
+.small-window.mobile-panel-bottom-open .cd-library-button {
+    visibility: hidden;
+}
+
+/* Top status bar on the phone: in flow above the tabs so nothing hides it
+   (calm-dark.js re-runs core's layout when it changes). */
+.small-window > .top-status-bar-wrapper {
+    position: relative;
+    height: auto;
+    order: -1;
+    flex: 0 0 auto;
+    z-index: 6;
+}
+
+.small-window > .top-status-bar-wrapper:hover {
+    display: block;
+}
+
+.small-window .top-status-bar {
+    position: static;
+    width: auto;
+    padding: 8px var(--cd-gutter);
+}
+
+/* Users on the phone (tokens.md: U1-U14). */
+.small-window #admin_user_filter {
+    min-height: 44px;
+}
+
+.small-window .manage-users-left-header .basic-button {
+    min-height: 44px;
+}
+
+.small-window #manage_users_rightbox .basic-button {
+    min-height: 44px;
+    margin: 4px 4px 4px 0;
+}
+
+.small-window #manage_users_rightbox .oauth-email-field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin: 4px 0;
+}
+
+.small-window .settings_submit_confirmer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* =====================================================================
+   Phone bottom navigation (tokens.md: Phone geometry contract).
+   Opt-in: calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab
+   Layout toggle (localStorage, per device).
+   ===================================================================== */
+
+body.cd-bottom-nav.small-window > #toptablist {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--cd-nav-h);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    z-index: 33;
+    transform: none !important;
+    margin: 0 !important;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--background-panel);
+    border-top: 1px solid var(--light-border);
+    border-bottom: none;
+}
+
+/* Text2Image.cshtml:68-70 is an invisible placeholder tab. */
+body.cd-bottom-nav.small-window > #toptablist > .nav-item.ms-auto {
+    display: none;
+}
+
+body.cd-bottom-nav.small-window > #toptablist > .nav-item:not([style*="display: none"]) {
+    flex: 1 1 0;
+    min-width: 56px;
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link {
+    position: relative;
+    height: 56px;
+    min-height: 56px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px !important;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    text-align: center;
+    white-space: normal;
+    overflow: hidden;
+    color: var(--text-soft);
+    box-shadow: none;
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link::before {
+    content: "extension";
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 22px;
+    line-height: 22px;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#Simple"]::before {
+    content: "web_asset";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#Text2Image"]::before {
+    content: "image";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#comfyworkflow"]::before {
+    content: "account_tree";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#utilities_tab"]::before {
+    content: "handyman";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#user_tab"]::before {
+    content: "person";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#server_tab"]::before {
+    content: "dns";
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link:active {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.cd-bottom-nav.small-window > #toptablist .nav-link.active {
+    color: var(--text-strong);
+    box-shadow: inset 0 2px 0 var(--text-strong);
+}
+
+/* Reservation on Generate: core counts this strip in getMobileBottomPeekPx() (layout.js:449-457). */
+body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection {
+    padding-bottom: var(--cd-nav-h);
+    border-bottom: none;
+}
+
+/* The peek shows one row; the tabs live inside the open sheet. */
+body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection .nav-item {
+    display: none;
+}
+
+body.cd-bottom-nav.small-window #bottom_info_bar {
+    min-height: 44px;
+    padding-right: 0;
+}
+
+body.cd-bottom-nav.small-window .cd-library-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: none;
+    border-left: 1px solid var(--light-border);
+    background: transparent;
+    color: var(--text);
+    font: 500 13px/18px var(--bs-body-font-family);
+}
+
+body.cd-bottom-nav.small-window .cd-library-button:active {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Reservation elsewhere: Simple, Utilities, User, Server and extension tabs. */
+body.cd-bottom-nav.small-window > .tab-content.tab-hundred > .tab-pane:not(#Text2Image) {
+    box-sizing: border-box;
+    padding-bottom: var(--cd-nav-h);
+}
+
+body.cd-bottom-nav.small-window .settings_submit_confirmer {
+    bottom: var(--cd-nav-h);
+    padding-bottom: 12px;
+}
+
+/* The open sheet owns the bottom; the IME owns it while typing. */
+body.cd-bottom-nav.small-window.mobile-panel-bottom-open > #toptablist,
+body.cd-bottom-nav.small-window.mobile-keyboard-open > #toptablist,
+body.cd-bottom-nav.small-window:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="file"]), textarea, select):focus) > #toptablist {
+    display: none;
+}
+
+body.cd-bottom-nav.small-window:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="file"]), textarea, select):focus) .settings_submit_confirmer {
+    bottom: 0;
+}
