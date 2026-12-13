@@ -136,14 +136,45 @@ a:hover {
 
 /* ===== Focus (tokens.md: States, Focus) ===== */
 
-:focus-visible {
-    outline: 2px solid var(--cd-accent) !important;
+/* No !important: core's own invalid/selection cues (genpage.css:783-784,1391-1400) keep their
+   box-shadows. The arms match the specificity of the rules that remove outlines: site.css:317,
+   1116-1117,1159, modern.css:188-190 and Bootstrap's .form-*, .btn, .btn-close and .nav-link
+   focus rules (css/bootstrap.min.css). */
+:focus-visible,
+input[type]:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.input-group input[type="number"]:focus-visible,
+#main_inputs_filter:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.form-range:focus-visible,
+.btn:focus-visible,
+.btn-close:focus-visible,
+.nav-link:focus-visible {
+    outline: 2px solid var(--cd-accent);
     outline-offset: 2px;
-    box-shadow: none !important;
 }
 
-/* site.css:345-348 draws a 1px accent outline on every focused field. */
-input[type="text"]:focus,
+/* Bootstrap's blue focus glow on the same controls. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible,
+.btn-close:focus,
+.nav-link:focus-visible {
+    box-shadow: none;
+}
+
+/* Tab strips clip overflow (Assets/mobile-layout.css:6-17; the phone bottom nav), so the ring is
+   drawn inside the tab, clear of the 2px active marker at the edge. */
+.nav-tabs .nav-link:focus-visible {
+    outline-offset: -4px;
+}
+
+/* site.css:345-348 draws a 1px accent outline on every mouse-focused field. */
+input[type~="text"]:focus,
 input[type="number"]:focus,
 input[type="password"]:focus,
 textarea:focus,
@@ -153,7 +184,7 @@ select:focus {
     box-shadow: none;
 }
 
-input[type="text"]:focus-visible,
+input[type~="text"]:focus-visible,
 input[type="number"]:focus-visible,
 input[type="password"]:focus-visible,
 textarea:focus-visible,
@@ -269,14 +300,14 @@ select:disabled {
 .basic-button[onclick*="Delete"],
 .interrupt-button {
     background-color: var(--danger-button-background);
-    color: var(--danger-button-foreground) !important;
+    color: var(--danger-button-foreground);
     border: 1px solid var(--danger-button-border);
 }
 
 .basic-button[onclick*="delete" i]:hover,
 .interrupt-button:hover {
     background-color: var(--danger-button-background-hover);
-    color: var(--danger-button-foreground-hover) !important;
+    color: var(--danger-button-foreground-hover);
 }
 
 /* Interrupt idle: inert. calm-dark.js also sets the native disabled state while the theme is on
@@ -1639,11 +1670,18 @@ table {
 
 /* =====================================================================
    Phone bottom navigation (tokens.md: Phone geometry contract).
-   Opt-in: calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab
-   Layout toggle (localStorage, per device).
+   Opt-in and off by default: calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab
+   Layout toggle (localStorage, per device), and derives ONE state, body.cd-nav-visible
+   (mobile layout mode, no open sheet, no IME, no focused text entry), which drives the
+   nav's placement, its space reservation and the Save footer offset below.
    ===================================================================== */
 
-body.cd-bottom-nav.small-window > #toptablist {
+/* Enabled but not visible (sheet open, IME, typing): out of the way. */
+body.cd-bottom-nav.small-window:not(.cd-nav-visible) > #toptablist {
+    display: none;
+}
+
+body.cd-nav-visible > #toptablist {
     position: fixed;
     left: 0;
     right: 0;
@@ -1651,8 +1689,8 @@ body.cd-bottom-nav.small-window > #toptablist {
     height: var(--cd-nav-h);
     padding: 0 0 env(safe-area-inset-bottom, 0px);
     z-index: 33;
-    transform: none !important;
-    margin: 0 !important;
+    transform: none;
+    margin: 0;
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1662,94 +1700,111 @@ body.cd-bottom-nav.small-window > #toptablist {
     border-bottom: none;
 }
 
-/* Text2Image.cshtml:68-70 is an invisible placeholder tab. */
-body.cd-bottom-nav.small-window > #toptablist > .nav-item.ms-auto {
+/* Only core's Quick Tools spacer (Text2Image.cshtml:68-70): the one tab link without an href.
+   Extension tabs that happen to use .ms-auto keep their place. */
+body.cd-nav-visible > #toptablist > .nav-item:has(> .nav-link:not([href])) {
     display: none;
 }
 
-body.cd-bottom-nav.small-window > #toptablist > .nav-item:not([style*="display: none"]) {
+/* Tabs hidden by permissions carry an inline display:none (permissions.js:27-38) and never render. */
+body.cd-nav-visible > #toptablist > .nav-item {
     flex: 1 1 0;
     min-width: 56px;
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link {
+/* Icon line plus up to two label lines, clamped; the accessible name is always the full label. */
+body.cd-nav-visible > #toptablist .nav-link {
     position: relative;
     height: 56px;
     min-height: 56px;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 4px 2px !important;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-box-pack: center;
+    -webkit-line-clamp: 3;
+    padding: 4px 2px;
     font-size: 11px;
-    line-height: 14px;
+    line-height: 13px;
     font-weight: 500;
     text-align: center;
     white-space: normal;
     overflow: hidden;
+    overflow-wrap: anywhere;
     color: var(--text-soft);
     box-shadow: none;
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link::before {
+/* Decorative ligature icon; the "/ ''" alt text keeps it out of the accessibility tree. */
+body.cd-nav-visible > #toptablist .nav-link::before {
     content: "extension";
+    content: "extension" / "";
+    display: block;
+    margin-bottom: 2px;
     font-family: "Material Symbols Outlined";
     font-weight: normal;
     font-style: normal;
-    font-size: 22px;
-    line-height: 22px;
+    font-size: 20px;
+    line-height: 20px;
     letter-spacing: normal;
     text-transform: none;
     white-space: nowrap;
-    -webkit-font-feature-settings: "liga";
     font-feature-settings: "liga";
     -webkit-font-smoothing: antialiased;
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#Simple"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#Simple"]::before {
     content: "web_asset";
+    content: "web_asset" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#Text2Image"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#Text2Image"]::before {
     content: "image";
+    content: "image" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#comfyworkflow"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#comfyworkflow"]::before {
     content: "account_tree";
+    content: "account_tree" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#utilities_tab"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#utilities_tab"]::before {
     content: "handyman";
+    content: "handyman" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#user_tab"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#user_tab"]::before {
     content: "person";
+    content: "person" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link[href="#server_tab"]::before {
+body.cd-nav-visible > #toptablist .nav-link[href="#server_tab"]::before {
     content: "dns";
+    content: "dns" / "";
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link:active {
+body.cd-nav-visible > #toptablist .nav-link:active {
     background: rgba(255, 255, 255, 0.06);
 }
 
-body.cd-bottom-nav.small-window > #toptablist .nav-link.active {
+body.cd-nav-visible > #toptablist .nav-link.active {
     color: var(--text-strong);
     box-shadow: inset 0 2px 0 var(--text-strong);
 }
 
 /* Reservation on Generate: core counts this strip in getMobileBottomPeekPx() (layout.js:449-457). */
-body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection {
+body.cd-nav-visible #bottombartabcollection {
     padding-bottom: var(--cd-nav-h);
     border-bottom: none;
 }
 
-/* The peek shows one row; the tabs live inside the open sheet. */
-body.cd-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection .nav-item {
+/* The collapsed peek is one row: Model, queue and Library. The library tabs live in the open sheet,
+   and the Presets and LoRAs summaries (shown inline by presets.js:419 and loras.js:256) stay there too. */
+body.cd-nav-visible #bottombartabcollection .nav-item {
     display: none;
+}
+
+body.cd-nav-visible #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
+    display: none !important; /* beats core's inline style.display (presets.js:419, loras.js:256) */
 }
 
 body.cd-bottom-nav.small-window #bottom_info_bar {
@@ -1778,24 +1833,14 @@ body.cd-bottom-nav.small-window .cd-library-button:active {
     background: rgba(255, 255, 255, 0.06);
 }
 
-/* Reservation elsewhere: Simple, Utilities, User, Server and extension tabs. */
-body.cd-bottom-nav.small-window > .tab-content.tab-hundred > .tab-pane:not(#Text2Image) {
+/* Reservation elsewhere: Simple, Utilities, User, Server and extension tab panes. */
+body.cd-nav-visible > .tab-content > .tab-pane:not(#Text2Image) {
     box-sizing: border-box;
     padding-bottom: var(--cd-nav-h);
 }
 
-body.cd-bottom-nav.small-window .settings_submit_confirmer {
+/* Save footer sits above the nav only while the nav is visible. */
+body.cd-nav-visible .settings_submit_confirmer {
     bottom: var(--cd-nav-h);
     padding-bottom: 12px;
-}
-
-/* The open sheet owns the bottom; the IME owns it while typing. */
-body.cd-bottom-nav.small-window.mobile-panel-bottom-open > #toptablist,
-body.cd-bottom-nav.small-window.mobile-keyboard-open > #toptablist,
-body.cd-bottom-nav.small-window:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="file"]), textarea, select):focus) > #toptablist {
-    display: none;
-}
-
-body.cd-bottom-nav.small-window:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="file"]), textarea, select):focus) .settings_submit_confirmer {
-    bottom: 0;
 }
