@@ -141,7 +141,7 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 
 ## Phone geometry contract (item 1)
 
-Opt-in (`localStorage` `calm_dark_bottom_nav`, off by default) and active only in **Mobile layout mode** (`body.small-window`), which follows the viewport (< 768px) unless the user forces Mobile or Desktop (`layout.js:151,664-675`). calm-dark.js derives **one** state, `body.cd-nav-visible` = nav opted in ∧ `small-window` ∧ no open library sheet ∧ no `mobile-keyboard-open` ∧ no focused text entry (text-like `input`, `textarea`; **not** `select`). That class alone drives placement, the reservation and the Save footer offset, so they can never disagree (r3).
+Calm Dark enables the bottom nav in **Mobile layout mode** (`body.small-window`), which follows the viewport (< 768px) unless the user forces Mobile or Desktop (`layout.js:151,664-675`). `calm-dark.js` owns `body.cd-bottom-nav` while the theme is active and derives **one** state: `body.cd-nav-visible` = Calm Dark active ∧ `small-window` ∧ no open library sheet ∧ no `mobile-keyboard-open` ∧ no focused text entry (text-like `input`, `textarea`; **not** `select`). That class alone drives placement, the reservation and the Save footer offset, so they can never disagree (r3).
 
 | Rule | CSS | Why it is safe |
 |---|---|---|
@@ -161,7 +161,7 @@ Opt-in (`localStorage` `calm_dark_bottom_nav`, off by default) and active only i
 | Selections in the sheet | Open sheet: the info bar wraps and the two wrappers become full-width rows above the library tabs. One row per selection (`presets.js:381-392`, `loras.js:116-240`): name (LoRA names clamp to two lines), confinement select sized to its label (`field-sizing: content`), 72px weight input, 44px remove. Every control is 44px tall at 16px | `GenerateTab.cshtml:158-164` |
 | Edge chips | `.mobile-edge-hint-left/-right` become 44px chips in the top corners. JS keeps core's glyph nodes (`aria-hidden`), adds the "Params"/"Batch n" label and button semantics, and restores the original nodes and attributes on exit | `genpage.css:2953-2990`; `layout.js:589-596` |
 
-**Gesture boundary:** while the nav is visible, a `touchstart` on it stops propagation, so core's document-level panel/top-bar handler (`layout.js:1041-1064`) never sees nav touches; horizontal scrolling and native clicks are untouched. In 412×915 emulation a vertical drag starting 10px above the bottom on a nav link no longer opens the sheet. **Remaining risk (test on the owner's phone before any default-on):** OS gesture-nav edges, iOS Safari's toolbar, real IME resize timing, and short viewports (≤ 640px) were not exercised on hardware.
+**Gesture boundary:** while the nav is visible, a `touchstart` on it stops propagation, so core's document-level panel/top-bar handler (`layout.js:1041-1064`) never sees nav touches; horizontal scrolling and native clicks are untouched. In 412×915 emulation a vertical drag starting 10px above the bottom on a nav link no longer opens the sheet. **Not yet verified on hardware:** OS gesture-nav edges, iOS Safari's toolbar, real IME resize timing, and short viewports (≤ 640px).
 
 ## Phone swipe (item 3)
 
@@ -246,6 +246,6 @@ These were not rendered as static frames, because the owner moved iteration to t
 
 ## Open questions for Mike
 
-1. Should the bottom nav ship on by default in small-window mode, or behind a user setting?
+1. ~~Should the bottom nav ship on by default in small-window mode, or behind a user setting?~~ Resolved: selecting Calm Dark enables it in Mobile layout mode; no separate setting.
 2. Should Calm Dark be a separate Theme entry, or replace Modern Dark for this install?
 3. ~~Is the J6 first-run History height (176px) wanted?~~ Resolved in r3: dropped; History keeps SwarmUI's native height.

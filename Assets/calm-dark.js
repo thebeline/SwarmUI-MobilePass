@@ -15,8 +15,6 @@ class CalmDarkTheme {
 
     /** Holds state only; start() installs the theme-link watcher. */
     constructor() {
-        /** localStorage key for the opt-in phone bottom navigation (off unless set to 'true'). */
-        this.bottomNavKey = 'calm_dark_bottom_nav';
         /** The current activation (see activate()), or null while the theme is off. */
         this.session = null;
         /** The <head> observer that notices theme <link> swaps; created once. */
@@ -101,6 +99,10 @@ class CalmDarkTheme {
     activate() {
         if (this.session) {
             this.deactivate();
+        }
+        // Remove any checkbox left by an older build.
+        for (let stale of document.querySelectorAll('.cd-nav-toggle')) {
+            stale.remove();
         }
         let controller = new AbortController();
         this.session = { controller: controller, signal: controller.signal, observers: [], undo: [], features: [], frame: 0 };
@@ -663,7 +665,7 @@ class CalmDarkTheme {
         this.session.observers.push(observer);
     }
 
-    /* ===== Opt-in phone bottom navigation (tokens.md: Phone geometry contract) ===== */
+    /* ===== Phone bottom navigation (tokens.md: Phone geometry contract) ===== */
 
     missingBottomNav() {
         if (typeof genTabLayout == 'undefined' || !genTabLayout || typeof genTabLayout.openMobilePanel != 'function') {
@@ -672,19 +674,9 @@ class CalmDarkTheme {
         return this.findMissing(['translate'], ['toptablist', 'bottom_info_bar']);
     }
 
-    /** True if the user opted in on this device. */
-    isBottomNavWanted() {
-        try {
-            return localStorage.getItem(this.bottomNavKey) == 'true';
-        }
-        catch (e) {
-            return false;
-        }
-    }
-
-    /** Library button, the opt-in toggle, the one derived nav-visible state, and the nav's touch boundary. */
+    /** Library button, the one derived nav-visible state, and the nav's touch boundary. */
     onBottomNav() {
-        this.setOwnedBodyClass('cd-bottom-nav', this.isBottomNavWanted());
+        this.setOwnedBodyClass('cd-bottom-nav', true);
         this.onUndo(() => document.body.classList.remove('cd-nav-visible'));
         let library = document.createElement('button');
         library.type = 'button';
@@ -692,7 +684,6 @@ class CalmDarkTheme {
         library.textContent = translate('Library');
         library.addEventListener('click', () => genTabLayout.openMobilePanel('bottom'));
         document.getElementById('bottom_info_bar').appendChild(this.ownNode(library));
-        this.buildNavToggle();
         // Everything that can change whether the nav shows: panel/IME/layout body classes and focus.
         this.observe(document.body, { attributes: true, attributeFilter: ['class'] }, () => this.updateNavVisible());
         this.listen(document, 'focusin', () => this.updateNavVisible());
@@ -701,42 +692,6 @@ class CalmDarkTheme {
         // library-sheet gesture near the bottom edge (layout.js:507,1041-1064). While the nav is the fixed
         // bottom bar, its touches stop at the nav. Native horizontal scrolling and clicks are unaffected.
         this.listen(document.getElementById('toptablist'), 'touchstart', (e) => this.onNavTouchStart(e), { passive: true });
-        this.updateNavVisible();
-    }
-
-    /** The opt-in checkbox under core's Mobile/Desktop Layout selector (UserTab.cshtml:170-174); optional.
-     * The selector sits in a p.translate that core's first translation pass re-parses through innerHTML
-     * (translator.js:109-127), which would replace the toggle with a listener-less copy that teardown
-     * can't find. So it goes after that translated block, never inside it. */
-    buildNavToggle() {
-        let selector = document.getElementById('mobile_desktop_layout_selector');
-        if (!selector) {
-            return;
-        }
-        // Never leave two toggles sharing #cd_bottom_nav_toggle, whatever left a copy behind.
-        for (let stale of document.querySelectorAll('.cd-nav-toggle')) {
-            stale.remove();
-        }
-        let wrap = document.createElement('div');
-        wrap.className = 'cd-nav-toggle';
-        wrap.innerHTML = `<label><input type="checkbox" id="cd_bottom_nav_toggle" autocomplete="off"> <b></b></label><br><span class="cd-nav-toggle-hint"></span>`;
-        wrap.querySelector('b').textContent = translate('Phone bottom navigation (Calm Dark)');
-        wrap.querySelector('.cd-nav-toggle-hint').textContent = translate('Off by default. Moves the main tabs to the bottom of the screen in mobile layout mode. Saved on this device only.');
-        let box = wrap.querySelector('input');
-        box.checked = this.isBottomNavWanted();
-        box.addEventListener('change', () => this.onNavToggle(box.checked));
-        (selector.closest('.translate') || selector).after(this.ownNode(wrap));
-    }
-
-    /** Saves the opt-in and applies it straight away. */
-    onNavToggle(on) {
-        try {
-            localStorage.setItem(this.bottomNavKey, `${on}`);
-        }
-        catch (e) {
-            this.report('bottom navigation setting', e);
-        }
-        document.body.classList.toggle('cd-bottom-nav', on);
         this.updateNavVisible();
     }
 
@@ -956,13 +911,13 @@ class CalmDarkTheme {
 
 let calmDarkTheme = new CalmDarkTheme();
 
-// One-time cleanup: an earlier build kept a first-run History height sentinel here. Only that key is removed;
-// SwarmUI's own barspot_* layout state is never touched.
+// One-time cleanup of obsolete Calm Dark keys; SwarmUI's own barspot_* layout state is never touched.
 try {
     localStorage.removeItem('calm_dark_history_default_applied');
+    localStorage.removeItem('calm_dark_bottom_nav');
 }
 catch (e) {
-    console.warn('Calm Dark: could not clear an old localStorage key', e);
+    console.warn('Calm Dark: could not clear old localStorage keys', e);
 }
 
 /** Starts the watcher once SwarmUI's session is ready (main.js:987-992); never throws into core startup. */

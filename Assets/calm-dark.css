@@ -1126,25 +1126,6 @@ input[type="checkbox"] {
     vertical-align: top;
 }
 
-/* The bottom-nav opt-in added by calm-dark.js after the block holding the Mobile/Desktop Layout selector. */
-.cd-nav-toggle {
-    margin-bottom: 16px;
-}
-
-.cd-nav-toggle label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    cursor: pointer;
-}
-
-.cd-nav-toggle-hint {
-    color: var(--text-soft);
-    font-size: 12px;
-    line-height: 16px;
-}
-
 /* Users: genpage.css:2251-2305 */
 .manage-users-left-title {
     font-size: 13px;
@@ -1345,7 +1326,6 @@ input[type="checkbox"] {
 }
 
 .small-window .basic-button:not(.seed-button, .prompt-copy-button),
-.small-window .cd-nav-toggle label,
 .small-window .manage-users-left-header .basic-button {
     min-height: 44px;
 }
@@ -1768,10 +1748,10 @@ input[type="checkbox"] {
 }
 
 /* =====================================================================
-   Phone bottom navigation (tokens.md: Phone geometry contract). Opt-in and off by default:
-   calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab Layout toggle (per device) and
-   derives ONE state, body.cd-nav-visible (mobile layout mode, no open sheet, no IME, no focused text
-   entry), which drives the nav's placement, its space reservation and the Save footer offset.
+   Phone bottom navigation (tokens.md: Phone geometry contract).
+   calm-dark.js adds body.cd-bottom-nav while Calm Dark is active and derives ONE state,
+   body.cd-nav-visible (mobile layout mode, no open sheet, no IME, no focused text entry),
+   which drives the nav's placement, its space reservation and the Save footer offset.
    ===================================================================== */
 
 .cd-library-button {

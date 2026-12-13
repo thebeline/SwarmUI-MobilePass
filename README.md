@@ -28,13 +28,13 @@ Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The th
 
 ## Phone bottom navigation
 
-With Calm Dark active, **Mobile layout mode** (SwarmUI's own: automatic below 768px wide, or forced under **User → Generate Tab Layout**) can move SwarmUI's own top tabs (including extension tabs, and still hiding any tab you lack permission for) into a 56px bar at the bottom of the screen, with an icon and a label of up to two lines each. It is off by default and has only been tested in browser emulation, not yet on a real phone. To turn it on, open **User → Generate Tab Layout** on the device and tick **Phone bottom navigation (Calm Dark)**. The setting is saved in that browser only (`localStorage` key `calm_dark_bottom_nav`), so desktop and other devices are unaffected.
+Bottom navigation is part of Calm Dark in **Mobile layout mode** (automatic below 768px wide, or forced under **User → Generate Tab Layout**). SwarmUI's top tabs move into a 56px bar at the bottom of the screen, with an icon and a label of up to two lines each. This includes extension tabs and still respects tab permissions. There is no separate setting; pick another theme to go without the bottom bar.
 
-When the bar is on, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet), and the bar hides while the keyboard is open, a text field is focused or the library sheet is up.
+In Mobile layout mode, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet). The bar hides while the keyboard is open, a text field is focused or the library sheet is up.
 
 ### Presets and LoRAs on a phone
 
-In Mobile layout mode, with the bottom bar on or off, the collapsed library row shows the Model picker and, while any are selected, **Presets (n)** and **LoRAs (n)** buttons. Tapping one opens the library sheet on that tab. At the top of the open sheet, each selected preset and LoRA has its own row. A LoRA row has its name, the confinement picker (**@ Global**, Base, Refiner, Video, VideoSwap), the weight field and a remove (**×**) button. A preset row has its name and a remove button. These are SwarmUI's own controls, enlarged to 44px targets with 16px text; changing them updates the hidden LoRA parameters exactly as on desktop. Tapping a LoRA's name still opens SwarmUI's info popover.
+In Mobile layout mode, the collapsed library row shows the Model picker and, while any are selected, **Presets (n)** and **LoRAs (n)** buttons. Tapping one opens the library sheet on that tab. At the top of the open sheet, each selected preset and LoRA has its own row. A LoRA row has its name, the confinement picker (**@ Global**, Base, Refiner, Video, VideoSwap), the weight field and a remove (**×**) button. A preset row has its name and a remove button. These are SwarmUI's own controls, enlarged to 44px targets with 16px text; changing them updates the hidden LoRA parameters exactly as on desktop. Tapping a LoRA's name still opens SwarmUI's info popover.
 
 ## What Calm Dark adds in Mobile layout mode
 
