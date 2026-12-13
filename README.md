@@ -1,6 +1,9 @@
 # Mobile Pass for SwarmUI
 
-Mobile Pass is a structural stylesheet for SwarmUI, active at viewport widths of 768 CSS pixels and below. It adds no JavaScript and leaves desktop, theme styling, and Generate's swipe and keyboard behavior to SwarmUI.
+Mobile Pass is a SwarmUI extension with two layers:
+
+- **Structural layer** (`Assets/mobile-layout.css`): loads for every theme and only acts at viewport widths of 768 CSS pixels and below. It fixes layout, overflow and stacking on phones, with no colours or fonts, and leaves desktop and Generate's swipe and keyboard behaviour to SwarmUI.
+- **Calm Dark** (`Assets/calm-dark.css`, `Assets/calm-dark.js`): an opt-in theme with a neutral image stage, one warm accent on Generate, and phone UX on top of SwarmUI's own mobile layout. Nobody gets it unless they pick it, and the script does nothing under any other theme.
 
 ## Install
 
@@ -11,9 +14,26 @@ git clone /path/to/swarmui-mobile src/Extensions/MobilePass
 ./launch-linux-dev.sh
 ```
 
-On Windows use `launch-windows-dev.ps1`. SwarmUI v0.9.8.4 also compiles new third-party extensions on a normal startup. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
+On Windows use `launch-windows-dev.ps1`. SwarmUI v0.9.8.4 also compiles new third-party extensions on a normal startup. SwarmUI reads extension files once at startup, so restart it after updating the extension. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
 
-## Changes and upstream candidates
+## Enable Calm Dark
+
+Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The theme applies straight away and is remembered per user. Pick **Modern Dark** to go back; Calm Dark removes everything it added, including its first-run History height (unless you have dragged that splitter since).
+
+## Phone bottom navigation
+
+With Calm Dark active, the phone layout can move SwarmUI's own top tabs (including extension tabs, and still hiding any tab you lack permission for) into a 56px bar at the bottom of the screen, with an icon and a short label each. It is off by default. To turn it on, open **User → Generate Tab Layout** on the phone and tick **Phone bottom navigation (Calm Dark)**. The setting is saved in that browser only (`localStorage` key `calm_dark_bottom_nav`), so desktop and other devices are unaffected.
+
+When the bar is on, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet), and the bar hides while the keyboard is open or the library sheet is up.
+
+## What Calm Dark adds on phones
+
+- A status label under the selected image: `Workflow 15%`, `Loading model…` or `Queued`. It reports the selected result only, never a batch fraction, and Generate stays a solid button while it runs.
+- Release-to-select swipe on the image: swipe left or right in the middle two-thirds of the screen to step through the batch or history. The outer sixths stay with SwarmUI's own panel gestures.
+- `n / total` with previous and next buttons under the image.
+- Labelled **Params** and **Batch** chips in place of the bare edge arrows, with button semantics for keyboards and screen readers.
+
+## Structural changes and upstream candidates
 
 - Keep the top navigation and Utilities, User, and Server subnavigation in horizontally scrollable single rows.
 - Stack Server → Users' account picker and details in one vertical scroller. Let wide Extensions tables scroll locally and wrap long log messages.
@@ -21,4 +41,4 @@ On Windows use `launch-windows-dev.ps1`. SwarmUI v0.9.8.4 also compiles new thir
 - Dock Swarm's Comfy Workflow controls above the iframe on phones. No styles run inside the iframe.
 - Keep User's API-key and layout tables within their own scroll containers, and stack the Simple tab's browser and workflow editor.
 
-These are independent candidates for upstream mobile layout changes. The selectors in `Assets/mobile-layout.css` cite the targeted SwarmUI v0.9.8.4 source. A separate custom theme can layer its palette and visual styling on top.
+These are independent candidates for upstream mobile layout changes. The selectors in `Assets/mobile-layout.css` and `Assets/calm-dark.css` cite the targeted SwarmUI v0.9.8.4 source. The theme's design spec is `design/tokens.md`.
