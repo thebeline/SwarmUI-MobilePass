@@ -103,6 +103,9 @@
     --cd-radius-control: 6px;
     --cd-gutter: 16px;
     --cd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* The theme's own transitions; 0 under prefers-reduced-motion (core handles its panels,
+       genpage.css:3006-3013). */
+    --cd-fast: 120ms;
 
     /* Phone geometry contract (only read when the bottom nav is enabled). */
     --cd-nav-h: calc(56px + env(safe-area-inset-bottom, 0px));
@@ -110,8 +113,12 @@
 
 /* ===== Type (tokens.md: Type) ===== */
 
+/* Generic element rules are scoped to the Generate page: core's layout sets .small-window or
+   .large-window on its body (layout.js:664-675). Other Razor pages that take the theme cookie get
+   the variables only. :where() keeps the specificity of the bare selectors. */
+
 /* Extend modern.css:69-79 to the whole page through Bootstrap's body family (site.css:58-63). */
-body {
+body:where(.small-window, .large-window) {
     --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Unifont;
     --bs-body-font-family: var(--bs-font-sans-serif);
     font-family: var(--bs-body-font-family);
@@ -123,13 +130,13 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-a {
+:where(.small-window, .large-window) a {
     color: var(--text-strong);
     text-decoration-color: rgba(244, 242, 239, 0.4);
     text-underline-offset: 2px;
 }
 
-a:hover {
+:where(.small-window, .large-window) a:hover {
     color: #ffffff;
     text-decoration-color: currentColor;
 }
@@ -202,40 +209,38 @@ input[type="checkbox"] {
     border-color: var(--text);
 }
 
-/* ===== Fields ===== */
+/* ===== Fields (Generate page only, see Type) ===== */
 
-input[type~="text"],
-input[type="number"],
-input[type="password"],
-textarea,
-select,
-.auto-text,
-.auto-dropdown,
-.form-control,
-.form-select {
+:where(.small-window, .large-window) input[type~="text"],
+:where(.small-window, .large-window) input[type="number"],
+:where(.small-window, .large-window) input[type="password"],
+:where(.small-window, .large-window) textarea,
+:where(.small-window, .large-window) select,
+:where(.small-window, .large-window) .auto-text,
+:where(.small-window, .large-window) .auto-dropdown,
+:where(.small-window, .large-window) .form-control,
+:where(.small-window, .large-window) .form-select {
     background-color: var(--background);
     color: var(--text-strong);
     border: 1px solid var(--light-border);
     border-radius: var(--cd-radius-control);
-    transition: border-color 120ms var(--cd-ease);
+    transition: border-color var(--cd-fast) var(--cd-ease);
 }
 
-input[type~="text"]:hover,
-input[type="number"]:hover,
-textarea:hover,
-select:hover {
+:where(.small-window, .large-window) input[type~="text"]:hover,
+:where(.small-window, .large-window) input[type="number"]:hover,
+:where(.small-window, .large-window) textarea:hover,
+:where(.small-window, .large-window) select:hover {
     border-color: var(--border-color);
 }
 
-input::placeholder,
-textarea::placeholder {
+:where(.small-window, .large-window) input::placeholder,
+:where(.small-window, .large-window) textarea::placeholder {
     color: var(--text-soft);
     opacity: 1;
 }
 
-input:disabled,
-textarea:disabled,
-select:disabled {
+:where(.small-window, .large-window) :is(input, textarea, select):disabled {
     color: var(--cd-text-disabled);
 }
 
@@ -268,7 +273,7 @@ select:disabled {
     line-height: 18px;
     min-height: 32px;
     padding: 6px 12px;
-    transition: background-color 120ms var(--cd-ease), color 120ms var(--cd-ease);
+    transition: background-color var(--cd-fast) var(--cd-ease), color var(--cd-fast) var(--cd-ease);
 }
 
 .basic-button:hover {
@@ -355,7 +360,7 @@ select:disabled {
 .nav-tabs .nav-link {
     color: var(--text-soft);
     font-weight: 500;
-    transition: color 120ms var(--cd-ease);
+    transition: color var(--cd-fast) var(--cd-ease);
 }
 
 .nav-tabs .nav-link:hover {
@@ -390,9 +395,10 @@ select:disabled {
     background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Core places it from rootTop (layout.js:693); centre it in the 38px tab row instead. */
+/* Core anchors it at rootTop - 18px (layout.js:693), and rootTop follows the in-flow status bar and
+   the tab row's --panel-gap margin; the negative margin puts the 32px button 3px below the row top. */
 .large-window .t2i-area-quicktools {
-    top: 3px !important;
+    margin-top: calc(-17px - var(--panel-gap));
 }
 
 /* ===== Panels (tokens.md: Shape and space; D3, D4, D8) ===== */
@@ -940,7 +946,7 @@ select:disabled {
     color: var(--emphasis-text) !important;
     border: 1px solid var(--cd-accent) !important;
     box-shadow: none;
-    transition: background-color 120ms var(--cd-ease);
+    transition: background-color var(--cd-fast) var(--cd-ease);
 }
 
 #alt_generate_button {
@@ -995,7 +1001,7 @@ select:disabled {
     border-radius: var(--cd-radius-control);
     line-height: 32px;
     text-align: center;
-    transition: color 120ms var(--cd-ease), background-color 120ms var(--cd-ease);
+    transition: color var(--cd-fast) var(--cd-ease), background-color var(--cd-fast) var(--cd-ease);
 }
 
 .batch-gear-button:hover {
@@ -1007,42 +1013,42 @@ select:disabled {
     padding: 40px 8px 16px;
 }
 
-/* modern.css:496-505; genpage.css:272-371 */
-.image-block {
+/* Batch and History tiles only (modern.css:496-505; genpage.css:272-371); model browsers keep core's. */
+:is(#current_image_batch, #image_history) .image-block {
     position: relative;
     border: none;
     border-radius: 4px;
-    background: transparent !important;
+    background: transparent;
 }
 
-.image-block img {
+:is(#current_image_batch, #image_history) .image-block img {
     border-radius: 4px;
     outline: 1px solid var(--cd-matte);
     outline-offset: -1px;
 }
 
-.image-block:hover {
+:is(#current_image_batch, #image_history) .image-block:hover {
     background-color: transparent !important;
     border: none;
 }
 
-.image-block:hover img {
+:is(#current_image_batch, #image_history) .image-block:hover img {
     outline-color: rgba(255, 255, 255, 0.24);
 }
 
 /* Current: a 2px peach ring at 2px offset on the tile itself, so a blurred placeholder
    (whose img carries a filter) still shows it. */
-.image-block.image-block-current {
+:is(#current_image_batch, #image_history) .image-block.image-block-current {
     outline: 2px solid var(--cd-accent);
     outline-offset: 2px;
 }
 
 /* Starred: an 8px dot top-right, distinct from current (genpage.css:334-336). */
-.image-block-starred {
+:is(#current_image_batch, #image_history) .image-block-starred {
     box-shadow: none;
 }
 
-.image-block-starred::after {
+:is(#current_image_batch, #image_history) .image-block-starred::after {
     content: "";
     position: absolute;
     top: 8px;
@@ -1063,12 +1069,13 @@ select:disabled {
     color: var(--text-soft);
 }
 
-/* Placeholder: no spinner shimmer; bars sit on the tile bottom (genpage.css:1908-1939). */
-.image-block-placeholder img {
+/* Placeholder: no spinner shimmer; bars sit on the tile bottom (genpage.css:1908-1939).
+   Batch only: the downloader and LoRA extractor keep core's bars (utiltab.js:790-804). */
+#current_image_batch .image-block-placeholder img {
     filter: blur(5px) saturate(0.6);
 }
 
-.image-preview-progress-wrapper {
+#current_image_batch .image-preview-progress-wrapper {
     position: absolute;
     left: 0;
     right: 0;
@@ -1078,28 +1085,27 @@ select:disabled {
     z-index: 2;
 }
 
-.image-preview-progress-inner {
+#current_image_batch .image-preview-progress-inner {
     position: relative;
     height: 4px;
     background: rgba(0, 0, 0, 0.5);
 }
 
-.image-preview-progress-overall,
-.lora_extractor_special .image-preview-progress-overall {
+#current_image_batch .image-preview-progress-overall {
     top: 0;
     height: 2px;
     background-color: var(--text-strong);
 }
 
-.image-preview-progress-current,
-.lora_extractor_special .image-preview-progress-current {
+#current_image_batch .image-preview-progress-current {
     top: 2px;
     height: 2px;
     background-color: var(--text-soft);
 }
 
-.image-block-failed::before,
-.image-block-failed::after {
+/* Failed: core's own X (generatehandler.js:338-347; genpage.css:349-368), in danger ink. */
+#current_image_batch .image-block-failed::before,
+#current_image_batch .image-block-failed::after {
     background-color: #f19a90;
 }
 
@@ -1165,22 +1171,22 @@ select:disabled {
 
 /* Bootstrap card tokens, not a property override: core's inline download status borders
    (utiltab.js:790-804,822-864) still win. */
-.card {
+:where(.small-window, .large-window) .card {
     --bs-card-bg: var(--background-panel);
     --bs-card-border-color: var(--light-border);
     --bs-card-cap-bg: transparent;
     border-radius: var(--cd-radius-panel);
 }
 
-.card-header {
+:where(.small-window, .large-window) .card-header {
     background-color: transparent;
     border-bottom: 1px solid var(--light-border);
     color: var(--text-strong);
     font-weight: 600;
 }
 
-.table,
-table {
+:where(.small-window, .large-window) .table,
+:where(.small-window, .large-window) table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--text);
     --bs-table-border-color: var(--light-border);
@@ -1256,7 +1262,7 @@ table {
     background-color: transparent;
     color: var(--text);
     box-shadow: none;
-    transition: background-color 120ms var(--cd-ease);
+    transition: background-color var(--cd-fast) var(--cd-ease);
 }
 
 .admin-user-manage-name:first-child {
@@ -1318,10 +1324,13 @@ table {
 
 /* ===== Status bar, popovers, toasts, modals ===== */
 
-/* site.css:66-108: no looping glow; danger ink on a raised surface. On desktop the
-   bar sits in the empty right side of the tab row and never covers or hides the tabs. */
-.top-status-bar-wrapper {
-    pointer-events: none;
+/* site.css:66-108: no looping glow; danger ink on a raised surface. In both layout modes the bar
+   is in flow above the tabs (core overlays it), so it never covers or hides tabs of any length;
+   calm-dark.js re-runs core's layout when its height changes. */
+:where(.small-window, .large-window) > .top-status-bar-wrapper {
+    position: relative;
+    height: auto;
+    z-index: 6;
 }
 
 .top-status-bar-wrapper:hover {
@@ -1337,30 +1346,20 @@ table {
     color: var(--text);
 }
 
-.large-window .top-status-bar:not(:empty) {
-    position: fixed;
-    top: 7px;
-    left: auto;
-    right: 168px;
+:where(.small-window, .large-window) .top-status-bar {
+    position: static;
     width: auto;
-    max-width: calc(100vw - 640px);
-    padding: 4px 10px;
-    border: 1px solid var(--light-border);
-    border-radius: var(--cd-radius-control);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: auto;
+    padding: 8px var(--cd-gutter);
+}
+
+.top-status-bar:empty {
+    display: none;
 }
 
 .status-bar-error {
     background-color: var(--background-soft);
     color: var(--danger-button-foreground);
     border-bottom: 1px solid var(--danger-button-border);
-}
-
-.large-window .status-bar-error:not(:empty) {
-    border-color: var(--danger-button-border);
 }
 
 .status-bar-warn,
@@ -1385,20 +1384,17 @@ table {
     color: var(--text-strong);
 }
 
-.modal-content {
+:where(.small-window, .large-window) .modal-content {
     border: 1px solid var(--border-color);
     border-radius: var(--cd-radius-panel);
 }
 
-.toast,
-.toast-header,
-.toast-body {
+:where(.small-window, .large-window) :is(.toast, .toast-header, .toast-body) {
     background-color: var(--background-soft);
     color: var(--text);
 }
 
-.toast-error-box .toast-body,
-.toast-error-box .toast-header {
+:where(.small-window, .large-window) .toast-error-box :is(.toast-body, .toast-header) {
     color: var(--danger-button-foreground);
 }
 
@@ -1417,8 +1413,8 @@ table {
 /* ===== Motion ===== */
 
 @media (prefers-reduced-motion: reduce) {
-    * {
-        transition-duration: 0ms !important;
+    :root {
+        --cd-fast: 0ms;
     }
 }
 
@@ -1656,24 +1652,10 @@ table {
     visibility: hidden;
 }
 
-/* Top status bar on the phone: in flow above the tabs so nothing hides it
-   (calm-dark.js re-runs core's layout when it changes). */
+/* Top status bar on the phone: first in core's flex column (genpage.css:9-20). */
 .small-window > .top-status-bar-wrapper {
-    position: relative;
-    height: auto;
     order: -1;
     flex: 0 0 auto;
-    z-index: 6;
-}
-
-.small-window > .top-status-bar-wrapper:hover {
-    display: block;
-}
-
-.small-window .top-status-bar {
-    position: static;
-    width: auto;
-    padding: 8px var(--cd-gutter);
 }
 
 /* Users on the phone (tokens.md: U1-U14). */
