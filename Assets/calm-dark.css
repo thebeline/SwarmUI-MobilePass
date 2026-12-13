@@ -279,11 +279,12 @@ select:disabled {
     color: var(--danger-button-foreground-hover) !important;
 }
 
-/* Interrupt idle: genuinely inert (genpage.css:71-74; toggled at js/genpage/main.js:80). */
+/* Interrupt idle: inert. calm-dark.js also sets the native disabled state while the theme is on
+   (genpage.css:71-74; class toggled at js/genpage/main.js:80). */
 .interrupt-button.interrupt-button-none {
     background-color: transparent;
     border-color: transparent;
-    color: var(--cd-text-disabled) !important;
+    color: var(--cd-text-disabled);
     opacity: 1;
     pointer-events: none;
 }
@@ -934,19 +935,9 @@ select:disabled {
     border-radius: var(--cd-radius-control);
 }
 
-/* No backend: core reports it as an error status (src/Backends/BackendHandler.cs:131-149,
-   js/genpage/main.js:163-164). Generate looks disabled but stays clickable, so a tap
-   still gets core's own explanation. */
-body:has(#top_status_bar.status-bar-error) #alt_generate_button,
-body:has(#top_status_bar.status-bar-error) #alt_center_button {
-    background: #18181b;
-    color: var(--cd-text-disabled) !important;
-    border-color: var(--button-border) !important;
-}
-
-body:has(#top_status_bar.status-bar-error) #alt_center_button {
-    border-left-color: rgba(255, 255, 255, 0.06) !important;
-}
+/* No backend or any other error status: Generate and Options keep their normal look and core's
+   behaviour. The status class is a severity, not an availability signal (BackendHandler.cs:131-181,
+   main.js:126-164), so it must not make live controls look disabled. */
 
 /* ===== Batch (tokens.md: D8; States: Image tile, Placeholder tile) ===== */
 

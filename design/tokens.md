@@ -55,7 +55,7 @@ Contrast ratios marked † come from the critique's measurements. Everything els
 | Button fill / text / hover | `#202024` / `#e9e6e2` / `#2a2a30` | `--button-background`, `--button-text`, `--button-background-hover` (needs `!important`, as upstream) | `modern_dark.css:15,20`; `modern.css:29` | CSS |
 | Button depth | none (flat); state is carried by fill | `--button-shadow: none`, which Modern Dark never defines | used at `modern.css:43-48,246` | CSS · **Fix** |
 | Danger (live Interrupt, Delete) | red fill at 12% / 22% hover, `#f19a90` text, border at 28% | `--danger-button-*` | `modern.css:19-23`; `genpage.css:61-78` | CSS |
-| Interrupt idle | transparent, `#5f5c58` glyph, `pointer-events: none` (genuinely disabled) | `.interrupt-button-none` | `genpage.css:71-74`; toggled at `js/genpage/main.js:80` | CSS |
+| Interrupt idle | transparent, `#5f5c58` glyph, `pointer-events: none`, plus the native `disabled` attribute set by JS while the theme is on | `.interrupt-button-none` | `genpage.css:71-74`; toggled at `js/genpage/main.js:80` | CSS + JS |
 | Slider | track `#26262c`, **fill `#d9d6d1`** (neutral), thumb `#f4f2ef` | `--range-track-color`, `--range-value-color`, `--range-thumb-color` | `modern_dark.css:21-22`; `site.css:1-14` | CSS |
 | Batch tile bars | overall `#f4f2ef`, current step `#92908d` (both neutral) | `.image-preview-progress-overall` background; `--green` | `genpage.css:1922-1939`; `modern.css:18` | CSS |
 | Star | `#f2c46d` | `--star` | `site.css:22` | CSS |
@@ -102,9 +102,9 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 
 | Control | Default | Hover | Pressed | Focus-visible | Disabled | Selected / live |
 |---|---|---|---|---|---|---|
-| Generate (`#alt_generate_button`) | solid `#e8956b`, `#1c110b` text | `#f0a782` | `#d6845b` | 2px `#e8956b` outline, 2px offset (offset gap shows canvas) | `#18181b` fill, `#5f5c58` text (no backend) | **Unchanged while generating.** It stays solid and tappable so you can queue more |
-| Options segment (`#alt_center_button`) | same as Generate, with a 1px `rgba(28,17,11,.18)` divider; **44px** wide | same | same | same | same | — |
-| Interrupt (`#alt_interrupt_button`) | idle: `.interrupt-button-none`, transparent, `#5f5c58`, inert | — | — | — | idle = disabled | live: danger fill, `#f19a90`, 44×44 (52 tall on phone), **8px** gap to Generate |
+| Generate (`#alt_generate_button`) | solid `#e8956b`, `#1c110b` text | `#f0a782` | `#d6845b` | 2px `#e8956b` outline, 2px offset (offset gap shows canvas) | none from the theme. Core's error status is a severity class shared by "no backend", partial backend failures and version mismatch (`BackendHandler.cs:131-181`; `main.js:126-164`), not an availability signal, so Generate keeps its normal look and core behaviour in every error state | **Unchanged while generating.** It stays solid and tappable so you can queue more |
+| Options segment (`#alt_center_button`) | same as Generate, with a 1px `rgba(28,17,11,.18)` divider; **44px** wide | same | same | same | none (always actionable; same reason) | — |
+| Interrupt (`#alt_interrupt_button`) | idle: `.interrupt-button-none`, transparent, `#5f5c58`; JS also sets the native `disabled` attribute while the theme is on, so mouse, keyboard and assistive tech all skip it, and clears it on exit | — | — | — | idle = disabled | live: danger fill, `#f19a90`, 44×44 (52 tall on phone), **8px** gap to Generate |
 | Secondary button (`.basic-button`) | `#202024` / `#e9e6e2` | `#2a2a30` | `#24242a` | outline as above | `#18181b` / `#5f5c58` | — |
 | Ghost / icon button | transparent, `#92908d` | `rgba(255,255,255,.05)`, `#f4f2ef` | `rgba(255,255,255,.08)` | outline | `#5f5c58` | — |
 | Text field / textarea | `#0b0b0d` fill, 1px `rgba(255,255,255,.06)` | border `.10` | — | border stays, plus 2px peach outline with 2px offset | `#5f5c58` text | invalid: 1px `rgba(229,98,88,.6)` |
@@ -245,7 +245,7 @@ These were not rendered as static frames, because the owner moved iteration to t
 - **Near-black image:** the matte must separate it from the canvas.
 - **Portrait, square and wide outputs:** contain only, never cropped; the dock and utility row must stay on the 16px gutter.
 - **Empty state (no results yet):** `#welcome_message` (`GenerateTab.cshtml:37`) is centred on the canvas at 13/18 `#92908d`. There is no counter, no status, and Generate stays enabled.
-- **Error state (no backend):** Generate is disabled (`#18181b` / `#5f5c58`) and the status label is empty. Core's own error message (`showError`) uses danger ink `#f19a90` on `#1b1b1f`, with a link to Server → Backends.
+- **Error state (no backend, or any other error status):** Generate and Options keep their normal peach look and core's behaviour; the theme does not restyle them as disabled, because core exposes no generation-availability signal. The status label is empty. Core's own message is set with `innerText` in the top status bar (`main.js:163-164`; no link), shown in flow above the tabs in danger ink `#f19a90` on `#1b1b1f`.
 - **Contrast spot-check:** `#92908d` on `#1b1b1f` is ≥ 4.5:1 †. Re-measure `#92908d` on `#131316` and `#0b0b0d` in the live theme.
 - **Device geometry:** the test matrix in *Phone geometry contract*.
 
