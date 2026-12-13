@@ -97,8 +97,11 @@ class CalmDarkTheme {
         console.warn(`Calm Dark: "${name}" is turned off on this page:`, detail);
     }
 
-    /** Turns every supported feature on, each isolated from the others. */
+    /** Turns every supported feature on, each isolated from the others. A live session is torn down first. */
     activate() {
+        if (this.session) {
+            this.deactivate();
+        }
         let controller = new AbortController();
         this.session = { controller: controller, signal: controller.signal, observers: [], undo: [], features: [], frame: 0 };
         for (let feature of this.getFeatures()) {
@@ -701,21 +704,28 @@ class CalmDarkTheme {
         this.updateNavVisible();
     }
 
-    /** The opt-in checkbox next to core's Mobile/Desktop Layout selector (UserTab.cshtml:170-174); optional. */
+    /** The opt-in checkbox under core's Mobile/Desktop Layout selector (UserTab.cshtml:170-174); optional.
+     * The selector sits in a p.translate that core's first translation pass re-parses through innerHTML
+     * (translator.js:109-127), which would replace the toggle with a listener-less copy that teardown
+     * can't find. So it goes after that translated block, never inside it. */
     buildNavToggle() {
         let selector = document.getElementById('mobile_desktop_layout_selector');
         if (!selector) {
             return;
         }
-        let wrap = document.createElement('span');
+        // Never leave two toggles sharing #cd_bottom_nav_toggle, whatever left a copy behind.
+        for (let stale of document.querySelectorAll('.cd-nav-toggle')) {
+            stale.remove();
+        }
+        let wrap = document.createElement('div');
         wrap.className = 'cd-nav-toggle';
-        wrap.innerHTML = `<br><label><input type="checkbox" id="cd_bottom_nav_toggle" autocomplete="off"> <b></b></label><br><span class="cd-nav-toggle-hint"></span>`;
+        wrap.innerHTML = `<label><input type="checkbox" id="cd_bottom_nav_toggle" autocomplete="off"> <b></b></label><br><span class="cd-nav-toggle-hint"></span>`;
         wrap.querySelector('b').textContent = translate('Phone bottom navigation (Calm Dark)');
         wrap.querySelector('.cd-nav-toggle-hint').textContent = translate('Off by default. Moves the main tabs to the bottom of the screen in mobile layout mode. Saved on this device only.');
         let box = wrap.querySelector('input');
         box.checked = this.isBottomNavWanted();
         box.addEventListener('change', () => this.onNavToggle(box.checked));
-        selector.after(this.ownNode(wrap));
+        (selector.closest('.translate') || selector).after(this.ownNode(wrap));
     }
 
     /** Saves the opt-in and applies it straight away. */

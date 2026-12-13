@@ -1126,7 +1126,11 @@ input[type="checkbox"] {
     vertical-align: top;
 }
 
-/* The bottom-nav opt-in added by calm-dark.js under the Mobile/Desktop Layout selector. */
+/* The bottom-nav opt-in added by calm-dark.js after the block holding the Mobile/Desktop Layout selector. */
+.cd-nav-toggle {
+    margin-bottom: 16px;
+}
+
 .cd-nav-toggle label {
     display: inline-flex;
     align-items: center;
