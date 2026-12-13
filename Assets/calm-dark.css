@@ -493,8 +493,7 @@ input[type="checkbox"] {
 .param_view,
 .password-set-by-field,
 .total-gen-time-field,
-.browser-folder-tree-part-selected,
-.browser-folder-tree-container .selected {
+.browser-folder-tree-part-selected {
     color: var(--text-strong);
 }
 
@@ -532,10 +531,6 @@ input[type="checkbox"] {
 
 .input-group .input-group-header {
     color: var(--text);
-}
-
-.input-group .input-group-header-shrinkable:hover .header-label {
-    color: #ffffff;
 }
 
 .auto-symbol {
@@ -766,8 +761,7 @@ input[type="checkbox"] {
 }
 
 /* Empty state (tokens.md: Validation): 13/18 in secondary ink. */
-.welcome_message,
-#welcome_message {
+.welcome_message {
     font-size: 13px;
     line-height: 18px;
     color: var(--text-soft);
@@ -1271,8 +1265,7 @@ input[type="checkbox"] {
     border-bottom: 1px solid var(--danger-button-border);
 }
 
-.status-bar-warn,
-.status-bar-soft {
+.status-bar-warn {
     background-color: var(--background-soft);
     color: var(--text);
     border-bottom: 1px solid var(--light-border);
