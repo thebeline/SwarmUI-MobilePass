@@ -204,7 +204,7 @@ input[type="checkbox"] {
 
 /* ===== Fields ===== */
 
-input[type="text"],
+input[type~="text"],
 input[type="number"],
 input[type="password"],
 textarea,
@@ -220,7 +220,7 @@ select,
     transition: border-color 120ms var(--cd-ease);
 }
 
-input[type="text"]:hover,
+input[type~="text"]:hover,
 input[type="number"]:hover,
 textarea:hover,
 select:hover {
@@ -558,10 +558,23 @@ select:disabled {
     border-top: 1px solid var(--light-border);
 }
 
-/* The taller phone checkbox makes this row 6px taller than core sized the panel for
-   (genpage.css:153-164); take it out of the top margin so the row is not clipped. */
+/* Phone: the label text is the 44px target (its own onclick toggles the box, GenerateTab.cshtml:23-26).
+   Core lifts this row 2.25rem into the inputs wrapper's 10rem spacer (genpage.css:153-164); lift it
+   12px more so the taller row still ends inside the panel. */
 .small-window .advanced_input_checkbox {
-    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 0;
+    bottom: calc(2.25rem + 12px);
+}
+
+.small-window .advanced_input_checkbox > span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
 }
 
 /* Slider: site.css:1139-1199. The fill is the wrapper gradient from --range-value-color (now neutral). */
@@ -1413,8 +1426,9 @@ table {
    Phone (core's small-window mode, genpage.css:2760-3014).
    ===================================================================== */
 
-/* 16/22 fields prevent iOS focus zoom (tokens.md: Type). */
-.small-window input[type="text"],
+/* 16/22 fields prevent iOS focus zoom (tokens.md: Type). [type~="text"] also matches core's
+   type="text translate" filters (GenerateTab.cshtml:16). */
+.small-window input[type~="text"],
 .small-window input[type="number"],
 .small-window input[type="password"],
 .small-window textarea,
@@ -1425,9 +1439,24 @@ table {
 
 /* 16px fields are wider than core's 14px ones; keep them (and their cards) inside the screen. */
 .small-window select,
-.small-window input[type="text"],
+.small-window input[type~="text"],
 .small-window .card {
     max-width: 100%;
+}
+
+/* Params and Users filters (GenerateTab.cshtml:16; ServerTab.cshtml:346) and their clear icons. */
+.small-window .main_inputs_filter {
+    min-height: 44px;
+    padding-right: 44px;
+}
+
+.small-window .clear_input_icon {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
 }
 
 .small-window .nav-tabs .nav-item a,
@@ -1648,8 +1677,10 @@ table {
 }
 
 /* Users on the phone (tokens.md: U1-U14). */
-.small-window #admin_user_filter {
-    min-height: 44px;
+.small-window .batch-gear-button {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
 }
 
 .small-window .manage-users-left-header .basic-button {
