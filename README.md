@@ -14,7 +14,13 @@ git clone https://github.com/thebeline/SwarmUI-MobilePass src/Extensions/MobileP
 ./launch-linux-dev.sh
 ```
 
-On Windows use `launch-windows-dev.ps1`. SwarmUI reads extension files once at startup, so restart it after updating the extension. A plain restart with the normal launcher does **not** recompile a changed extension (`launchtools/linux-build-logic.sh` rebuilds only when `src/bin/must_rebuild` exists or SwarmUI's own git HEAD moved). After an update, either use the dev launcher or `touch src/bin/must_rebuild` before restarting; this matters most in Docker, where a container restart runs the normal launcher. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
+On Windows use `launch-windows-dev.ps1`. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
+
+## Update
+
+Run `git pull` in `src/Extensions/MobilePass` and restart SwarmUI. SwarmUI names each extension build after the extension's git commit (`src/Core/ExtensionsManager.cs:207-227`), so a pull followed by a normal restart rebuilds it. If the files changed without a new commit (copied in by hand, or installed without `.git`), run `touch src/bin/must_rebuild` from the SwarmUI root before restarting.
+
+**Browsers may keep the old files after an update.** SwarmUI versions extension asset URLs by SwarmUI's own version and commit, not the extension's, so the URLs don't change when only the extension updates. Clear the site's data in the browser (Brave: *Shred site data*) after updating.
 
 ## Enable Calm Dark
 
