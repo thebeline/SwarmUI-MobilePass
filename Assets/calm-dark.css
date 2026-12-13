@@ -522,6 +522,12 @@ select:disabled {
     border-top: 1px solid var(--light-border);
 }
 
+/* The taller phone checkbox makes this row 6px taller than core sized the panel for
+   (genpage.css:153-164); take it out of the top margin so the row is not clipped. */
+.small-window .advanced_input_checkbox {
+    margin-top: 0.25rem;
+}
+
 /* Slider: site.css:1139-1199. The fill is the wrapper gradient from --range-value-color (now neutral). */
 
 /* Switches (site.css:1202-1259): neutral on-state, not peach. */
