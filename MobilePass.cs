@@ -20,6 +20,7 @@ public class MobilePass : Extension
         // modern_dark.css is deliberately not listed: calm-dark.css defines all of its variables, and a path list that
         // contains Modern Dark's would stop a live switch back to Modern Dark from unloading Calm Dark
         // (src/wwwroot/js/genpage/helpers/settings_editor.js:167-171).
-        Program.Web.RegisterTheme(new("calm_dark", "Calm Dark", ["css/themes/modern.css", $"ExtensionFile/{ExtensionName}/Assets/calm-dark.css"], true));
+        // The ID is extension-prefixed so it cannot collide with a core or third-party theme (WebServer.cs:99-102 throws on duplicates).
+        Program.Web.RegisterTheme(new("mobilepass_calm_dark", "Calm Dark", ["css/themes/modern.css", $"ExtensionFile/{ExtensionName}/Assets/calm-dark.css"], true));
     }
 }
