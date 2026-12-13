@@ -14,7 +14,7 @@ git clone /path/to/swarmui-mobile src/Extensions/MobilePass
 ./launch-linux-dev.sh
 ```
 
-On Windows use `launch-windows-dev.ps1`. SwarmUI v0.9.8.4 also compiles new third-party extensions on a normal startup. SwarmUI reads extension files once at startup, so restart it after updating the extension. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
+On Windows use `launch-windows-dev.ps1`. SwarmUI reads extension files once at startup, so restart it after updating the extension. A plain restart with the normal launcher does **not** recompile a changed extension (`launchtools/linux-build-logic.sh` rebuilds only when `src/bin/must_rebuild` exists or SwarmUI's own git HEAD moved). After an update, either use the dev launcher or `touch src/bin/must_rebuild` before restarting; this matters most in Docker, where a container restart runs the normal launcher. To uninstall, move the `MobilePass` directory out of `src/Extensions` and restart SwarmUI.
 
 ## Enable Calm Dark
 
