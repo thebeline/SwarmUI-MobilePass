@@ -1,19 +1,18 @@
-/* Calm Dark: a theme for SwarmUI, registered by MobilePass.cs after
-   css/themes/modern.css, so it loads last and wins ties (src/Core/WebServer.cs:96-108,
-   src/Pages/Shared/_Layout.cshtml:7-30). It defines every variable modern_dark.css does,
-   so it does not need that sheet: a path list that contained Modern Dark's would stop a
-   live switch back to Modern Dark from unloading Calm Dark (settings_editor.js:167-171).
-   Build spec: design/tokens.md (revision 2). Paths are relative to src/wwwroot/
-   and line numbers refer to SwarmUI v0.9.8.4 (a62f90d).
+/* Calm Dark: a SwarmUI theme registered by MobilePass.cs as css/themes/modern.css + this sheet, so it
+   loads last and wins ties (src/Core/WebServer.cs:96-108; src/Pages/Shared/_Layout.cshtml:7-30).
+   It defines every variable modern_dark.css does instead of listing that sheet: a path list containing
+   Modern Dark's would stop a live switch back to Modern Dark from unloading Calm Dark
+   (settings_editor.js:167-171). Spec: design/tokens.md. Paths are relative to src/wwwroot/ and line
+   numbers refer to SwarmUI v0.9.8.4 (a62f90d).
 
-   Rules of the palette: solid peach only on the Generate split button; thin
-   peach only for the focus outline and the current-selection marker. Everything
-   else is neutral. No texture, glow, gradient or looping animation. */
+   Palette rules: solid peach only on the Generate split button; thin peach only for the focus outline
+   and the current-selection marker. Everything else is neutral. No texture, glow, gradient or loop.
+   Every !important names the core rule it has to beat. */
 
 /* ===== Tokens (tokens.md: Colour, Type, Shape and space) ===== */
 
 :root {
-    /* Read by Assets/calm-dark.js to know the theme is active. */
+    /* Read by Assets/calm-dark.js to know the theme is applied. */
     --cd-theme: calm-dark;
 
     /* Surfaces: modern_dark.css:2-3,10,16-17 */
@@ -27,7 +26,6 @@
     --popup-back: #1b1b1f;
     --popup-front: #f4f2ef;
     --cd-surface-3: #24242a;
-    --cd-utility: #151519;
 
     /* Lines: modern_dark.css:5-6,19; modern.css:16 */
     --light-border: rgba(255, 255, 255, 0.06);
@@ -36,8 +34,7 @@
     --button-border: rgba(255, 255, 255, 0.08);
     --cd-matte: #34343a;
 
-    /* Ink: modern_dark.css:8-9,11-12. --text-color is used at modern.css:115-118
-       but Modern Dark never defines it. */
+    /* Ink: modern_dark.css:8-9,11-12. --text-color is read at modern.css:115-118 but Modern Dark never sets it. */
     --text-strong: #f4f2ef;
     --text: #d9d6d1;
     --text-color: var(--text-strong);
@@ -45,23 +42,19 @@
     --button-foreground-disabled: #5f5c58;
     --cd-text-disabled: #5f5c58;
 
-    /* Accent. Core uses --emphasis in about 60 places (sliders, toggles, hovers, splitters,
-       resource meters, primary buttons...), so it is set to neutral ink here and the peach
-       lives in --cd-accent, which only Generate, the focus outline and the current-selection
-       markers read. This enforces the peach budget even when core adds new --emphasis uses.
-       (tokens.md maps peach to --emphasis; this keeps the same visible result with no leaks.) */
+    /* Accent. Core reads --emphasis in about 60 places (sliders, toggles, hovers, splitters, meters), so it
+       stays neutral; the peach lives in --cd-accent, read only by Generate, focus and selection markers. */
     --cd-accent: #e8956b;
+    --cd-accent-hover: #f0a782;
+    --cd-accent-press: #d6845b;
     --emphasis: #d9d6d1;
     --emphasis-soft: #d9d6d1;
     --emphasis-text: #1c110b;
-    --cd-accent-hover: #f0a782;
-    --cd-accent-press: #d6845b;
 
-    /* Buttons: modern_dark.css:15,20; modern.css:29 (needs !important there too).
-       --button-shadow is used at modern.css:43-48,246 but never defined. */
+    /* Buttons: modern_dark.css:15,20. --button-shadow is read at modern.css:43-48,246 but never set. */
     --button-background: #202024;
     --button-text: #e9e6e2;
-    --button-background-hover: #2a2a30 !important;
+    --button-background-hover: #2a2a30 !important; /* modern.css:29 sets this variable !important */
     --button-foreground-hover: #f4f2ef;
     --button-background-disabled: #18181b;
     --button-shadow: none;
@@ -98,26 +91,24 @@
     --scrollbar: rgba(255, 255, 255, 0.12);
     --font-monospace: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-    /* Shape and motion */
+    /* Shape, space and motion. --cd-fast is the theme's own transition time (0 under reduced motion). */
     --cd-radius-panel: 4px;
     --cd-radius-control: 6px;
     --cd-gutter: 16px;
+    --cd-stage-top: var(--cd-gutter);
     --cd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-    /* The theme's own transitions; 0 under prefers-reduced-motion (core handles its panels,
-       genpage.css:3006-3013). */
     --cd-fast: 120ms;
 
-    /* Phone geometry contract (only read when the bottom nav is enabled). */
+    /* Phone bottom navigation height, reserved once (tokens.md: Phone geometry contract). */
     --cd-nav-h: calc(56px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ===== Type (tokens.md: Type) ===== */
+/* ===== Generate-page element rules (tokens.md: Type) =====
+   Generic element rules only apply under core's .small-window/.large-window body classes, which only the
+   Generate page's layout sets (layout.js:664-675); other Razor pages taking the theme cookie get the
+   variables alone. :where() keeps the specificity of the bare selectors. */
 
-/* Generic element rules are scoped to the Generate page: core's layout sets .small-window or
-   .large-window on its body (layout.js:664-675). Other Razor pages that take the theme cookie get
-   the variables only. :where() keeps the specificity of the bare selectors. */
-
-/* Extend modern.css:69-79 to the whole page through Bootstrap's body family (site.css:58-63). */
+/* Extends modern.css:69-79 to the page through Bootstrap's body family (site.css:58-63). */
 body:where(.small-window, .large-window) {
     --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Unifont;
     --bs-body-font-family: var(--bs-font-sans-serif);
@@ -140,76 +131,6 @@ body:where(.small-window, .large-window) {
     color: #ffffff;
     text-decoration-color: currentColor;
 }
-
-/* ===== Focus (tokens.md: States, Focus) ===== */
-
-/* No !important: core's own invalid/selection cues (genpage.css:783-784,1391-1400) keep their
-   box-shadows. The arms match the specificity of the rules that remove outlines: site.css:317,
-   1116-1117,1159, modern.css:188-190 and Bootstrap's .form-*, .btn, .btn-close and .nav-link
-   focus rules (css/bootstrap.min.css). */
-:focus-visible,
-input[type]:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-.input-group input[type="number"]:focus-visible,
-#main_inputs_filter:focus-visible,
-.form-control:focus-visible,
-.form-select:focus-visible,
-.form-check-input:focus-visible,
-.form-range:focus-visible,
-.btn:focus-visible,
-.btn-close:focus-visible,
-.nav-link:focus-visible {
-    outline: 2px solid var(--cd-accent);
-    outline-offset: 2px;
-}
-
-/* Bootstrap's blue focus glow on the same controls. */
-.form-control:focus,
-.form-select:focus,
-.form-check-input:focus,
-.btn:focus-visible,
-.btn-close:focus,
-.nav-link:focus-visible {
-    box-shadow: none;
-}
-
-/* Tab strips clip overflow (Assets/mobile-layout.css:6-17; the phone bottom nav), so the ring is
-   drawn inside the tab, clear of the 2px active marker at the edge. */
-.nav-tabs .nav-link:focus-visible {
-    outline-offset: -4px;
-}
-
-/* site.css:345-348 draws a 1px accent outline on every mouse-focused field. */
-input[type~="text"]:focus,
-input[type="number"]:focus,
-input[type="password"]:focus,
-textarea:focus,
-select:focus {
-    outline: none;
-    border-color: var(--border-color);
-    box-shadow: none;
-}
-
-input[type~="text"]:focus-visible,
-input[type="number"]:focus-visible,
-input[type="password"]:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--cd-accent);
-    outline-offset: 2px;
-}
-
-input[type="checkbox"] {
-    accent-color: var(--text);
-}
-
-.form-check-input:checked {
-    background-color: var(--text);
-    border-color: var(--text);
-}
-
-/* ===== Fields (Generate page only, see Type) ===== */
 
 :where(.small-window, .large-window) input[type~="text"],
 :where(.small-window, .large-window) input[type="number"],
@@ -244,6 +165,103 @@ input[type="checkbox"] {
     color: var(--cd-text-disabled);
 }
 
+:where(.small-window, .large-window) .card {
+    /* Bootstrap's card tokens, not a property override, so core's inline download status borders
+       (utiltab.js:790-804,822-864) still show. */
+    --bs-card-bg: var(--background-panel);
+    --bs-card-border-color: var(--light-border);
+    --bs-card-cap-bg: transparent;
+    border-radius: var(--cd-radius-panel);
+}
+
+:where(.small-window, .large-window) .card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--light-border);
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+:where(.small-window, .large-window) :is(.table, table) {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--light-border);
+    color: var(--text);
+}
+
+:where(.small-window, .large-window) .modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: var(--cd-radius-panel);
+}
+
+:where(.small-window, .large-window) :is(.toast, .toast-header, .toast-body) {
+    background-color: var(--background-soft);
+    color: var(--text);
+}
+
+:where(.small-window, .large-window) .toast-error-box :is(.toast-body, .toast-header) {
+    color: var(--danger-button-foreground);
+}
+
+/* ===== Focus (tokens.md: States, Focus) =====
+   No !important, so core's invalid/selection cues keep their shadows (genpage.css:783-784,1391-1400).
+   Mouse focus first: site.css:345-348 draws a 1px accent outline on every focused field. */
+
+input[type~="text"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--border-color);
+    box-shadow: none;
+}
+
+/* Keyboard focus. The arms match the specificity of the rules that remove outlines: site.css:317,
+   1116-1117,1159; modern.css:188-190; Bootstrap's .form-*, .btn, .btn-close and .nav-link focus rules. */
+:focus-visible,
+input[type]:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.input-group input[type="number"]:focus-visible,
+#main_inputs_filter:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.form-range:focus-visible,
+.btn:focus-visible,
+.btn-close:focus-visible,
+.nav-link:focus-visible {
+    outline: 2px solid var(--cd-accent);
+    outline-offset: 2px;
+}
+
+/* Bootstrap's blue focus glow on the same controls. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible,
+.btn-close:focus,
+.nav-link:focus-visible {
+    box-shadow: none;
+}
+
+/* Tab strips clip overflow (Assets/mobile-layout.css:6-17, the phone bottom nav), so the ring sits 4px
+   inside the tab, clear of the 2px active marker at its edge. */
+.nav-tabs .nav-link:focus-visible {
+    outline-offset: -4px;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--text);
+}
+
+.form-check-input:checked {
+    background-color: var(--text);
+    border-color: var(--text);
+}
+
+/* site.css:640-658 themes select2 from variables, but the bootstrap-5 select2 theme hard-codes white
+   text on the selected row; same selector as site.css:653. */
 .select2-container--bootstrap-5 .select2-selection,
 .select2-container--bootstrap-5 .select2-dropdown {
     background-color: var(--background);
@@ -251,7 +269,6 @@ input[type="checkbox"] {
     border-radius: var(--cd-radius-control);
 }
 
-/* Same selector as core's site.css:653-655 (the bootstrap-5 select2 theme hard-codes white text there). */
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected,
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option[aria-selected="true"]:not(.select2-results__option--highlighted) {
     background-color: var(--cd-surface-3);
@@ -260,7 +277,9 @@ input[type="checkbox"] {
 
 /* ===== Buttons (tokens.md: States) ===== */
 
-/* site.css:558-593 and modern.css:43-48. Seed and new-layer buttons keep core's icon sizing. */
+/* site.css:558-593. The #Text2Image arm beats modern.css:43-48 (literal padding there). Seed and
+   new-layer buttons keep core's icon sizing. Colours come from variables, so a scope can restyle
+   buttons by setting --button-* (see the image actions and the dock "+"). */
 .basic-button:not(.seed-button, .image_editor_newlayer_button),
 #Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button) {
     background-color: var(--button-background);
@@ -271,39 +290,46 @@ input[type="checkbox"] {
     font-weight: 500;
     font-size: 13px;
     line-height: 18px;
-    min-height: 32px;
     padding: 6px 12px;
     transition: background-color var(--cd-fast) var(--cd-ease), color var(--cd-fast) var(--cd-ease);
 }
 
-.basic-button:hover {
+.basic-button {
+    min-height: 32px;
+}
+
+/* Each state repeats the #Text2Image arm, or the base rule above would win on the Generate tab. */
+.basic-button:hover,
+#Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button):hover {
     background-color: var(--button-background-hover);
     color: var(--button-foreground-hover);
 }
 
-.basic-button:active {
+.basic-button:active,
+#Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button):active {
     background-color: var(--cd-surface-3);
 }
 
-.basic-button:disabled {
+.basic-button:disabled,
+#Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button):disabled {
     background-color: var(--button-background-disabled);
     color: var(--cd-text-disabled);
 }
 
 /* Dirty-settings Save is a neutral primary, not peach (tokens.md U14). */
-.basic-button.btn-primary {
+.settings_submit_confirmer .btn-primary {
     background-color: var(--text-strong);
     border-color: var(--text-strong);
-    color: var(--background) !important;
+    color: var(--background) !important; /* site.css:581 */
 }
 
-.basic-button.btn-primary:hover {
+.settings_submit_confirmer .btn-primary:hover {
     background-color: #ffffff;
 }
 
-/* Destructive actions stay distinct (critique Preserve). Known rows only, no onclick text:
-   Delete User / Delete Role is the button right after the detail title (servertab.js:176-177,289-290),
-   and the model delete confirmation (GenTabModals.cshtml:204-211). */
+/* Destructive actions stay distinct (critique Preserve), on known rows only: Delete User/Role is the
+   button right after the detail title (servertab.js:176-177,289-290), plus the model delete confirm
+   (GenTabModals.cshtml:204-211). */
 #manage_users_rightbox_content > .admin-user-right-titlebar + .basic-button,
 #delete_model_modal .modal-footer .btn-primary,
 .interrupt-button {
@@ -319,8 +345,12 @@ input[type="checkbox"] {
     color: var(--danger-button-foreground-hover);
 }
 
-/* Interrupt idle: inert. calm-dark.js also sets the native disabled state while the theme is on
-   (genpage.css:71-74; class toggled at js/genpage/main.js:80). */
+#delete_model_modal .modal-footer .btn-primary {
+    color: var(--danger-button-foreground) !important; /* site.css:581 */
+}
+
+/* Idle Interrupt is inert; calm-dark.js also sets the native disabled state while the theme is on
+   (genpage.css:71-74; class toggled at main.js:80). */
 .interrupt-button.interrupt-button-none {
     background-color: transparent;
     border-color: transparent;
@@ -333,9 +363,9 @@ input[type="checkbox"] {
     filter: invert(1) grayscale(1) brightness(0.8);
 }
 
-/* ===== Tabs (tokens.md: D1, D12, U1) ===== */
+/* ===== Tabs and Quick Tools (tokens.md: D1, D2, D12, U1) ===== */
 
-/* modern.css:54-57,90-127 */
+/* modern.css:90-127 */
 .nav-tabs {
     background-color: transparent;
     background-image: none;
@@ -376,39 +406,46 @@ input[type="checkbox"] {
     margin-bottom: var(--panel-gap);
 }
 
-/* Quick Tools (GenerateTab.cshtml:143; modern.css:139-149) as a 32px ghost button. */
+/* Quick Tools (GenerateTab.cshtml:143) as a 32px ghost button. Its hover fill is core's
+   var(--emphasis) !important (genpage.css:492), so the variable is re-pointed here instead. */
 .t2i-area-quicktools {
+    --emphasis: rgba(255, 255, 255, 0.05);
     margin-top: 0;
-    padding: 6px 12px !important;
+    padding: 6px 12px !important; /* modern.css:145 */
     min-height: 32px;
     background-color: transparent;
     color: var(--text-soft);
-    border: 1px solid var(--border-color) !important;
-    border-radius: var(--cd-radius-control) !important;
-    box-shadow: none !important;
+    border: 1px solid var(--border-color) !important; /* modern.css:146 */
+    border-radius: var(--cd-radius-control) !important; /* modern.css:148 */
+    box-shadow: none !important; /* modern.css:147 */
     font-size: 13px;
     line-height: 18px;
 }
 
-.t2i-area-quicktools:hover {
+.t2i-area-quicktools:hover,
+.batch-gear-button:hover,
+.cd-pager-button:hover,
+.cd-pager-button:active {
     color: var(--text-strong);
     background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Core anchors it at rootTop - 18px (layout.js:693), and rootTop follows the in-flow status bar and
-   the tab row's --panel-gap margin; the negative margin puts the 32px button 3px below the row top. */
+/* Core anchors it at rootTop - 18px (layout.js:693); rootTop follows the in-flow status bar and the tab
+   row's --panel-gap, so this puts the 32px button 3px below the top of the tab row. */
 .large-window .t2i-area-quicktools {
     margin-top: calc(-17px - var(--panel-gap));
 }
 
-/* ===== Panels (tokens.md: Shape and space; D3, D4, D8) ===== */
+/* ===== Panels and splitters (tokens.md: Shape and space; D3, D4, D8, D10) ===== */
 
 /* modern.css:54-57 */
 #inputsidebartab_content,
 #rightsidebarcontent,
 #t2i_bottom_bar,
 .browser-folder-tree-container,
-.browser-fullcontent-container {
+.browser-fullcontent-container,
+.manage-users-left,
+.manage-users-right {
     background-color: var(--background-panel);
     background-image: none;
     border-radius: var(--cd-radius-panel);
@@ -420,17 +457,9 @@ input[type="checkbox"] {
     background-image: none;
 }
 
-.current_image {
-    border: none;
-}
-
-/* Native splitters keep their hit area; quiet line on hover (modern.css:155-161; genpage.css:84-89). */
-.splitter-bar {
-    background-color: var(--background) !important;
-}
-
+/* Native splitters keep their hit area and get a quiet line on hover. */
 .large-window .splitter-bar:hover {
-    background-color: var(--cd-matte) !important;
+    background-color: var(--cd-matte) !important; /* modern.css:160 */
     box-shadow: none;
 }
 
@@ -453,11 +482,23 @@ input[type="checkbox"] {
     border: 1px solid var(--border-color);
 }
 
-.clear_input_icon {
+.clear_input_icon,
+.header-label-counter,
+.image-preview-text,
+.model-block-menu-button,
+.param_view_name {
     color: var(--text-soft);
 }
 
-/* modern.css:198-209: no card in a card. One hairline divides groups. */
+.param_view,
+.password-set-by-field,
+.total-gen-time-field,
+.browser-folder-tree-part-selected,
+.browser-folder-tree-container .selected {
+    color: var(--text-strong);
+}
+
+/* No card in a card (modern.css:198-209): one hairline divides groups. */
 .input-group {
     border-top: 1px solid var(--light-border);
     padding-top: 8px;
@@ -471,7 +512,7 @@ input[type="checkbox"] {
 
 .input-group.input-group-open .input-group-content {
     background-color: transparent;
-    border-radius: 0 !important;
+    border-radius: 0 !important; /* modern.css:208 */
 }
 
 .input-group .input-group-content {
@@ -499,7 +540,7 @@ input[type="checkbox"] {
 
 .auto-symbol {
     background: transparent;
-    color: var(--text-soft) !important;
+    color: var(--text-soft) !important; /* modern.css:250 */
     width: 20px;
     font-size: 10px;
     margin-right: 6px;
@@ -507,16 +548,12 @@ input[type="checkbox"] {
 
 .input-group .input-group-header:hover .auto-symbol {
     background-color: transparent;
-    color: var(--text-strong) !important;
+    color: var(--text-strong) !important; /* modern.css:260 */
 }
 
 .input-group-header-activated .auto-symbol,
 .input-group-header-activated:hover .auto-symbol {
-    background: transparent !important;
-}
-
-.header-label-counter {
-    color: var(--text-soft);
+    background: transparent !important; /* modern.css:264,268 */
 }
 
 .auto-input-name,
@@ -526,16 +563,16 @@ input[type="checkbox"] {
     line-height: 18px;
 }
 
-/* Help "?" chips: quiet ink (modern.css:59-67). */
+/* Help "?" chips: quiet ink. */
 .auto-input-qbutton {
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    color: var(--text-soft) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important; /* modern.css:61 */
+    color: var(--text-soft) !important; /* modern.css:62 */
     background: transparent;
 }
 
 .auto-input-qbutton:hover {
-    color: var(--text-strong) !important;
-    border-color: var(--text-soft) !important;
+    color: var(--text-strong) !important; /* modern.css:62 */
+    border-color: var(--text-soft) !important; /* modern.css:61 */
 }
 
 /* Parameter value fields: aligned figures, active ink. */
@@ -564,28 +601,8 @@ input[type="checkbox"] {
     border-top: 1px solid var(--light-border);
 }
 
-/* Phone: the label text is the 44px target (its own onclick toggles the box, GenerateTab.cshtml:23-26).
-   Core lifts this row 2.25rem into the inputs wrapper's 10rem spacer (genpage.css:153-164); lift it
-   12px more so the taller row still ends inside the panel. */
-.small-window .advanced_input_checkbox {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin-top: 0;
-    bottom: calc(2.25rem + 12px);
-}
-
-.small-window .advanced_input_checkbox > span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 8px;
-}
-
-/* Slider: site.css:1139-1199. The fill is the wrapper gradient from --range-value-color (now neutral). */
-
-/* Switches (site.css:1202-1259): neutral on-state, not peach. */
+/* Switches (site.css:1202-1259): a neutral on-state, not peach. The slider fill is the wrapper
+   gradient from --range-value-color (site.css:1139-1199), already neutral. */
 .auto-slider-toggle-content {
     box-shadow: none;
 }
@@ -599,12 +616,12 @@ input[type="checkbox"] {
 /* genpage.css:206-228; modern.css:291-326 */
 .current_image {
     padding: var(--cd-gutter);
-    padding-right: var(--cd-gutter);
+    border: none;
 }
 
 .current_image_small {
     gap: 0;
-    padding-top: var(--cd-gutter) !important;
+    padding-top: var(--cd-stage-top) !important; /* modern.css:300 */
     padding-bottom: var(--cd-gutter);
 }
 
@@ -621,18 +638,13 @@ input[type="checkbox"] {
     box-shadow: none;
 }
 
-.current_image_placeholder #current_image_img {
-    filter: blur(10px);
-}
-
-/* Live previews are drawn 8x and letterboxed (currentimagehandler.js:1061-1064), so a matte
-   would frame the letterbox, not the pixels. */
+/* Live previews are drawn 8x and letterboxed (currentimagehandler.js:1061-1064); a matte would frame
+   the letterbox, not the pixels. */
 #current_image_img[data-preview-grow="true"] {
     outline: none;
 }
 
-/* Spinners: neutral ink (site.css:777-790). On image tiles the bars carry progress, and
-   nothing loops next to the pixels. */
+/* Spinners in neutral ink (site.css:777-790). On tiles the bars carry progress; nothing loops near pixels. */
 .loading-spinner div {
     border-color: var(--text-soft) transparent transparent transparent;
 }
@@ -641,7 +653,7 @@ input[type="checkbox"] {
     display: none;
 }
 
-/* Utility row (created by calm-dark.js, below the pixels, never over them). */
+/* Utility row from calm-dark.js: below the pixels, never over them. */
 .cd-utility-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -654,7 +666,8 @@ input[type="checkbox"] {
     line-height: 16px;
 }
 
-.cd-utility-row[hidden] {
+.cd-utility-row[hidden],
+.cd-pager[hidden] {
     display: none;
 }
 
@@ -670,10 +683,6 @@ input[type="checkbox"] {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-}
-
-.cd-pager[hidden] {
-    display: none;
 }
 
 .cd-pager-count {
@@ -696,49 +705,38 @@ input[type="checkbox"] {
     line-height: 28px;
 }
 
-/* 44x44 hit area around a 28px glyph box (tokens.md: Image stage). */
+/* 44x44 hit area around the 28px glyph box. */
 .cd-pager-button::before {
     content: "";
     position: absolute;
     inset: -8px;
 }
 
-.cd-pager-button:hover,
-.cd-pager-button:active {
-    color: var(--text-strong);
-    background: rgba(255, 255, 255, 0.05);
+.cd-pager-button:disabled {
+    color: var(--cd-text-disabled);
+    background: transparent;
 }
 
-/* Actions row (D6): 32px ghost buttons in 13/18, wrapping. */
+/* Actions row (D6): ghost buttons in 13/18, wrapping. */
 .current-image-buttons {
+    --button-background: transparent;
+    --button-text: var(--text);
+    --button-border: var(--light-border);
+    --button-background-hover: rgba(255, 255, 255, 0.05);
     gap: 4px;
     font-size: 13px;
+}
+
+.current-image-buttons .button-starred-image {
+    --button-border: rgba(242, 196, 109, 0.4);
+    color: var(--star) !important; /* genpage.css:2332 (black, for its gold fill, which the ghost row drops) */
 }
 
 .current_image_small .current-image-buttons {
     margin-top: 8px;
 }
 
-.current-image-buttons .basic-button,
-#Text2Image .current-image-buttons .basic-button:not(.image_editor_newlayer_button) {
-    background-color: transparent;
-    color: var(--text);
-    border-color: var(--light-border);
-}
-
-.current-image-buttons .basic-button:hover,
-#Text2Image .current-image-buttons .basic-button:not(.image_editor_newlayer_button):hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: var(--text-strong);
-}
-
-.current-image-buttons .button-starred-image,
-#Text2Image .current-image-buttons .basic-button.button-starred-image {
-    color: var(--star);
-    border-color: rgba(242, 196, 109, 0.4);
-}
-
-/* Metadata (D7): every block, key in secondary ink, value in active ink, seed in mono. */
+/* Metadata (D7): every block; key in secondary ink, value in active ink. */
 .current-image-data {
     margin-top: 12px;
 }
@@ -754,25 +752,20 @@ input[type="checkbox"] {
     background: transparent;
 }
 
-.param_view_name {
-    color: var(--text-soft);
-}
-
-.param_view {
-    color: var(--text-strong);
-}
-
-.prompt-copy-button,
-#Text2Image .prompt-copy-button.basic-button:not(.image_editor_newlayer_button) {
+.prompt-copy-button {
+    --button-background: transparent;
+    --button-background-hover: rgba(255, 255, 255, 0.05);
+    --button-text: var(--text-soft);
+    --button-border: transparent;
     min-height: 0;
-    padding: 0 6px;
     margin-left: 4px;
-    background: transparent;
-    color: var(--text-soft);
-    border-color: transparent;
 }
 
-/* Empty state (tokens.md: Validation): centred on the canvas, 13/18 in secondary ink. */
+#Text2Image .prompt-copy-button.basic-button:not(.image_editor_newlayer_button) {
+    padding: 0 6px;
+}
+
+/* Empty state (tokens.md: Validation): 13/18 in secondary ink. */
 .welcome_message,
 #welcome_message {
     font-size: 13px;
@@ -798,15 +791,66 @@ input[type="checkbox"] {
     display: none;
 }
 
-/* Desktop dock (D9): one raised surface on the 16px gutter, fields inside it.
-   Core offsets the region by the textarea heights + 23px (layout.js:682), so the
-   chrome added here (padding, border, field gap) must stay within that 23px. */
+.alt_prompt_textbox {
+    background-color: var(--background);
+    color: var(--text-strong);
+    border: 1px solid var(--light-border);
+    border-radius: var(--cd-radius-control);
+    box-shadow: none;
+    font-size: 15px;
+    line-height: 22px;
+    padding: 8px 12px;
+}
+
+.alt_prompt_textbox:hover {
+    border-color: var(--border-color);
+}
+
+.alt_prompt_textbox::placeholder {
+    color: var(--text-soft);
+    opacity: 1;
+}
+
+#alt_negativeprompt_textbox {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text);
+}
+
+.alt-negativeprompt-textbox-invalid {
+    background-color: var(--background) !important; /* modern.css:361 */
+    box-shadow: none;
+    border-color: rgba(229, 98, 88, 0.6);
+}
+
+.alt-text-tokencount,
+.auto-input-prompt-tokencount {
+    color: var(--text-soft);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    opacity: 1;
+}
+
+/* The "+" (GenerateTab.cshtml:103) is a ghost button. */
+.alt-text-add-button {
+    --button-background: transparent;
+    --button-text: var(--text-soft);
+    --button-border: var(--border-color);
+    --button-background-hover: rgba(255, 255, 255, 0.05);
+    border-radius: var(--cd-radius-control) !important; /* genpage.css:1593 */
+    font-weight: 400 !important; /* modern.css:51 */
+}
+
+/* Desktop dock (D9): one raised surface on the 16px gutter with the fields inside. Core offsets the
+   region by the textarea heights + 23px (layout.js:682), so the chrome added here stays within that. */
 .large-window .alt_prompt_region {
     padding-top: 0;
     padding-bottom: 0;
 }
 
 .large-window .alt_prompt_main_line {
+    position: relative;
     align-items: flex-start;
     gap: 8px;
     margin: 0 var(--cd-gutter);
@@ -822,8 +866,7 @@ input[type="checkbox"] {
     height: auto;
 }
 
-.large-window .alt-text-add-button,
-.large-window #Text2Image .alt-text-add-button.basic-button {
+.large-window #Text2Image #alt_text_add_button {
     position: static;
     display: inline-flex;
     align-items: center;
@@ -832,7 +875,8 @@ input[type="checkbox"] {
     height: 32px;
     min-height: 32px;
     margin: 6px 0 0;
-    padding: 0 !important;
+    padding: 0;
+    padding-left: 0 !important; /* genpage.css:1592, modern.css:50 */
     font-size: 20px;
     line-height: 1;
 }
@@ -854,13 +898,9 @@ input[type="checkbox"] {
 }
 
 /* Token count (GenerateTab.cshtml:105-109) sits inside the dock, under the action buttons. */
-.large-window .alt_prompt_main_line {
-    position: relative;
-}
-
 .large-window .alt-text-tokencount-wrapper {
-    position: absolute !important;
-    left: auto !important;
+    position: absolute;
+    left: auto !important; /* modern.css:366 */
     right: 12px;
     bottom: 8px;
     width: auto;
@@ -872,62 +912,8 @@ input[type="checkbox"] {
     position: static;
 }
 
-.alt_prompt_textbox {
-    background-color: var(--background);
-    color: var(--text-strong);
-    border: 1px solid var(--light-border);
-    border-radius: var(--cd-radius-control);
-    box-shadow: none;
-    font-size: 15px;
-    line-height: 22px;
-    padding: 8px 12px;
-}
-
-.alt_prompt_textbox:hover {
-    border-color: var(--border-color);
-}
-
-#alt_negativeprompt_textbox {
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--text);
-}
-
-.alt-negativeprompt-textbox-invalid {
-    background-color: var(--background) !important;
-    box-shadow: none;
-    border-color: rgba(229, 98, 88, 0.6) !important;
-}
-
-.alt_prompt_textbox::placeholder {
-    color: var(--text-soft);
-    opacity: 1;
-}
-
-.alt-text-tokencount,
-.auto-input-prompt-tokencount {
-    color: var(--text-soft);
-    font-size: 12px;
-    line-height: 16px;
-    font-variant-numeric: tabular-nums;
-    opacity: 1;
-}
-
-.alt-text-add-button,
-#Text2Image .alt-text-add-button.basic-button {
-    background-color: transparent;
-    color: var(--text-soft);
-    border: 1px solid var(--border-color);
-    border-radius: var(--cd-radius-control) !important;
-    font-weight: 400 !important;
-}
-
-.alt-text-add-button:hover {
-    color: var(--text-strong);
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-/* Generate split (tokens.md: Generate, Options segment). Solid, never a meter. */
+/* Generate split (tokens.md: Generate, Options segment): solid, never a meter. Core already squares the
+   inner corners and drops the inner border (genpage.css:1720-1736). */
 .alt-prompt-buttons {
     height: 44px;
     min-height: 44px;
@@ -938,43 +924,40 @@ input[type="checkbox"] {
     border-radius: var(--cd-radius-control);
 }
 
-#alt_generate_button,
-#alt_center_button,
 #Text2Image #alt_generate_button,
 #Text2Image #alt_center_button {
     background: var(--cd-accent);
-    color: var(--emphasis-text) !important;
-    border: 1px solid var(--cd-accent) !important;
+    color: var(--emphasis-text) !important; /* modern.css:386,391 base, :397 hover */
+    border: 1px solid var(--cd-accent);
     box-shadow: none;
     transition: background-color var(--cd-fast) var(--cd-ease);
 }
 
-#alt_generate_button {
+#Text2Image #alt_generate_button {
     margin-left: 0;
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
 }
 
-#alt_center_button {
+#Text2Image #alt_center_button {
     width: 44px;
     min-width: 44px;
     padding: 0;
-    border-left: 1px solid rgba(28, 17, 11, 0.18) !important;
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
+    border-left-color: rgba(28, 17, 11, 0.18);
     font-size: 12px;
 }
 
 #Text2Image #alt_generate_button:hover,
 #Text2Image #alt_center_button:hover {
     background: var(--cd-accent-hover);
-    color: var(--emphasis-text) !important;
 }
 
 #Text2Image #alt_generate_button:active,
 #Text2Image #alt_center_button:active {
     background: var(--cd-accent-press);
 }
+
+/* An error status (no backend, partial backend failure, version mismatch) is a severity class, not an
+   availability signal (BackendHandler.cs:131-181; main.js:126-164), so Generate and Options keep their
+   normal look and core behaviour in every state. */
 
 #alt_interrupt_button {
     width: 44px;
@@ -985,11 +968,7 @@ input[type="checkbox"] {
     border-radius: var(--cd-radius-control);
 }
 
-/* No backend or any other error status: Generate and Options keep their normal look and core's
-   behaviour. The status class is a severity, not an availability signal (BackendHandler.cs:131-181,
-   main.js:126-164), so it must not make live controls look disabled. */
-
-/* ===== Batch (tokens.md: D8; States: Image tile, Placeholder tile) ===== */
+/* ===== Batch and History tiles (tokens.md: D8; States: Image tile, Placeholder tile) ===== */
 
 /* genpage.css:255-271; modern.css:151-153 */
 .batch-gear-button {
@@ -1004,21 +983,21 @@ input[type="checkbox"] {
     transition: color var(--cd-fast) var(--cd-ease), background-color var(--cd-fast) var(--cd-ease);
 }
 
-.batch-gear-button:hover {
-    color: var(--text-strong);
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
 .current_image_batch_core {
     padding: 40px 8px 16px;
 }
 
-/* Batch and History tiles only (modern.css:496-505; genpage.css:272-371); model browsers keep core's. */
+/* Batch and History only (modern.css:496-505; genpage.css:272-371); model browsers keep core's tiles. */
 :is(#current_image_batch, #image_history) .image-block {
     position: relative;
     border: none;
     border-radius: 4px;
     background: transparent;
+}
+
+:is(#current_image_batch, #image_history) .image-block:hover {
+    background-color: transparent !important; /* modern.css:503 */
+    border: none;
 }
 
 :is(#current_image_batch, #image_history) .image-block img {
@@ -1027,17 +1006,11 @@ input[type="checkbox"] {
     outline-offset: -1px;
 }
 
-:is(#current_image_batch, #image_history) .image-block:hover {
-    background-color: transparent !important;
-    border: none;
-}
-
 :is(#current_image_batch, #image_history) .image-block:hover img {
     outline-color: rgba(255, 255, 255, 0.24);
 }
 
-/* Current: a 2px peach ring at 2px offset on the tile itself, so a blurred placeholder
-   (whose img carries a filter) still shows it. */
+/* Current: a 2px peach ring at 2px offset on the tile itself, so a blurred placeholder still shows it. */
 :is(#current_image_batch, #image_history) .image-block.image-block-current {
     outline: 2px solid var(--cd-accent);
     outline-offset: 2px;
@@ -1061,16 +1034,9 @@ input[type="checkbox"] {
     pointer-events: none;
 }
 
-.image-preview-text {
-    color: var(--text-soft);
-}
-
-.model-block-menu-button {
-    color: var(--text-soft);
-}
-
-/* Placeholder: no spinner shimmer; bars sit on the tile bottom (genpage.css:1908-1939).
-   Batch only: the downloader and LoRA extractor keep core's bars (utiltab.js:790-804). */
+/* Placeholders: no shimmer; bars on the tile bottom (genpage.css:1908-1939). Batch only: the downloader
+   and LoRA extractor keep core's bars (utiltab.js:790-804). Failed tiles keep core's X
+   (generatehandler.js:338-347; genpage.css:349-368), in danger ink. */
 #current_image_batch .image-block-placeholder img {
     filter: blur(5px) saturate(0.6);
 }
@@ -1079,8 +1045,8 @@ input[type="checkbox"] {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
     top: auto;
+    bottom: 0;
     height: 4px;
     z-index: 2;
 }
@@ -1103,15 +1069,13 @@ input[type="checkbox"] {
     background-color: var(--text-soft);
 }
 
-/* Failed: core's own X (generatehandler.js:338-347; genpage.css:349-368), in danger ink. */
 #current_image_batch .image-block-failed::before,
 #current_image_batch .image-block-failed::after {
     background-color: #f19a90;
 }
 
-/* ===== Info bar and library (tokens.md: D11-D13) ===== */
+/* ===== Info bar and library (tokens.md: D11-D13; GenerateTab.cshtml:158-197) ===== */
 
-/* GenerateTab.cshtml:158-164 */
 #bottom_info_bar {
     font-size: 12px;
     line-height: 16px;
@@ -1158,46 +1122,17 @@ input[type="checkbox"] {
     color: var(--text);
 }
 
-.browser-folder-tree-part-selected,
-.browser-folder-tree-container .selected {
-    color: var(--text-strong);
-}
-
 .browser-content-container img {
     border-radius: 4px;
 }
 
-/* ===== Server, User and Utilities tabs ===== */
-
-/* Bootstrap card tokens, not a property override: core's inline download status borders
-   (utiltab.js:790-804,822-864) still win. */
-:where(.small-window, .large-window) .card {
-    --bs-card-bg: var(--background-panel);
-    --bs-card-border-color: var(--light-border);
-    --bs-card-cap-bg: transparent;
-    border-radius: var(--cd-radius-panel);
-}
-
-:where(.small-window, .large-window) .card-header {
-    background-color: transparent;
-    border-bottom: 1px solid var(--light-border);
-    color: var(--text-strong);
-    font-weight: 600;
-}
-
-:where(.small-window, .large-window) .table,
-:where(.small-window, .large-window) table {
-    --bs-table-bg: transparent;
-    --bs-table-color: var(--text);
-    --bs-table-border-color: var(--light-border);
-    color: var(--text);
-}
+/* ===== User and Server tabs (tokens.md: U1-U14) ===== */
 
 .simple-table td {
     vertical-align: top;
 }
 
-/* Bottom-nav toggle added by calm-dark.js under the Mobile/Desktop Layout selector. */
+/* The bottom-nav opt-in added by calm-dark.js under the Mobile/Desktop Layout selector. */
 .cd-nav-toggle label {
     display: inline-flex;
     align-items: center;
@@ -1212,28 +1147,7 @@ input[type="checkbox"] {
     line-height: 16px;
 }
 
-.small-window .cd-nav-toggle label {
-    min-height: 44px;
-}
-
-/* Settings lists (settings_editor.js buildSettingsMenu) on the phone: one 44px row per setting. */
-.small-window .auto-input-flex {
-    min-height: 44px;
-    align-items: center;
-}
-
-.small-window input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-}
-
-/* Users (tokens.md: U3-U13); genpage.css:2251-2305, modern.css:533-535 */
-.manage-users-right,
-.manage-users-left {
-    background: var(--background-panel);
-    border-radius: var(--cd-radius-panel);
-}
-
+/* Users: genpage.css:2251-2305 */
 .manage-users-left-title {
     font-size: 13px;
     line-height: 18px;
@@ -1278,7 +1192,7 @@ input[type="checkbox"] {
     background-color: var(--cd-surface-3);
 }
 
-/* Selected row: 2px peach marker, set by calm-dark.js (core exposes no state). */
+/* Selected row: a 2px peach marker, set by calm-dark.js (core exposes no selected state). */
 .admin-user-manage-name.cd-selected {
     color: var(--text-strong);
     box-shadow: inset 2px 0 0 var(--cd-accent);
@@ -1298,12 +1212,7 @@ input[type="checkbox"] {
     padding: 0;
 }
 
-.password-set-by-field,
-.total-gen-time-field {
-    color: var(--text-strong);
-}
-
-/* Dirty settings bar (site.css:660-678). */
+/* Dirty-settings bar (site.css:660-678). */
 .settings_submit_confirmer {
     background-color: var(--background-soft);
     border-top: 1px solid var(--light-border);
@@ -1322,11 +1231,11 @@ input[type="checkbox"] {
     margin-left: 8px;
 }
 
-/* ===== Status bar, popovers, toasts, modals ===== */
+/* ===== Status bar, popovers, misc ===== */
 
-/* site.css:66-108: no looping glow; danger ink on a raised surface. In both layout modes the bar
-   is in flow above the tabs (core overlays it), so it never covers or hides tabs of any length;
-   calm-dark.js re-runs core's layout when its height changes. */
+/* site.css:66-108: no looping glow. In both layout modes the bar is in flow above the tabs (core
+   overlays it), so it never covers tabs of any length; calm-dark.js re-runs core's layout when its
+   height changes. */
 :where(.small-window, .large-window) > .top-status-bar-wrapper {
     position: relative;
     height: auto;
@@ -1384,20 +1293,6 @@ input[type="checkbox"] {
     color: var(--text-strong);
 }
 
-:where(.small-window, .large-window) .modal-content {
-    border: 1px solid var(--border-color);
-    border-radius: var(--cd-radius-panel);
-}
-
-:where(.small-window, .large-window) :is(.toast, .toast-header, .toast-body) {
-    background-color: var(--background-soft);
-    color: var(--text);
-}
-
-:where(.small-window, .large-window) .toast-error-box :is(.toast-body, .toast-header) {
-    color: var(--danger-button-foreground);
-}
-
 .version-display {
     background-color: var(--background);
     color: var(--text-soft);
@@ -1410,8 +1305,6 @@ input[type="checkbox"] {
     background-color: var(--scrollbar);
 }
 
-/* ===== Motion ===== */
-
 @media (prefers-reduced-motion: reduce) {
     :root {
         --cd-fast: 0ms;
@@ -1419,11 +1312,16 @@ input[type="checkbox"] {
 }
 
 /* =====================================================================
-   Phone (core's small-window mode, genpage.css:2760-3014).
+   Mobile layout mode: core's .small-window (genpage.css:2760-3014). It follows the viewport (< 768px)
+   unless the user forces Mobile or Desktop under User > Generate Tab Layout (layout.js:151,665).
    ===================================================================== */
 
-/* 16/22 fields prevent iOS focus zoom (tokens.md: Type). [type~="text"] also matches core's
-   type="text translate" filters (GenerateTab.cshtml:16). */
+.small-window {
+    --cd-stage-top: 60px;
+}
+
+/* 16/22 fields prevent iOS focus zoom; [type~="text"] also matches core's type="text translate"
+   filters (GenerateTab.cshtml:16). */
 .small-window input[type~="text"],
 .small-window input[type="number"],
 .small-window input[type="password"],
@@ -1433,14 +1331,28 @@ input[type="checkbox"] {
     line-height: 22px;
 }
 
-/* 16px fields are wider than core's 14px ones; keep them (and their cards) inside the screen. */
+/* 16px fields are wider than core's 14px ones; keep them and their cards inside the screen. */
 .small-window select,
 .small-window input[type~="text"],
 .small-window .card {
     max-width: 100%;
 }
 
-/* Params and Users filters (GenerateTab.cshtml:16; ServerTab.cshtml:346) and their clear icons. */
+/* 44px targets: tabs, buttons, filters and their clear icons, the Batch gear, settings rows. */
+.small-window .nav-tabs .nav-item a,
+.small-window .nav-tabs .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.small-window .basic-button:not(.seed-button, .prompt-copy-button),
+.small-window .cd-nav-toggle label,
+.small-window .manage-users-left-header .basic-button {
+    min-height: 44px;
+}
+
 .small-window .main_inputs_filter {
     min-height: 44px;
     padding-right: 44px;
@@ -1455,12 +1367,40 @@ input[type="checkbox"] {
     text-align: center;
 }
 
-.small-window .nav-tabs .nav-item a,
-.small-window .nav-tabs .nav-link {
+.small-window .batch-gear-button {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+}
+
+/* Settings lists (settings_editor.js buildSettingsMenu): one 44px row per setting. */
+.small-window .auto-input-flex {
     min-height: 44px;
+    align-items: center;
+}
+
+.small-window input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+/* The Advanced label is the 44px target (its own onclick toggles the box, GenerateTab.cshtml:23-26).
+   Core lifts this row 2.25rem into the inputs wrapper's 10rem spacer (genpage.css:153-164); 12px more
+   keeps the taller row inside the panel. */
+.small-window .advanced_input_checkbox {
     display: flex;
     align-items: center;
-    padding: 0 12px;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 0;
+    bottom: calc(2.25rem + 12px);
+}
+
+.small-window .advanced_input_checkbox > span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
 }
 
 /* Tab strips scroll sideways (Assets/mobile-layout.css:6-17); the cut-off tab is the cue, not a bar. */
@@ -1472,32 +1412,23 @@ input[type="checkbox"] {
     display: none;
 }
 
-.small-window .basic-button:not(.seed-button, .prompt-copy-button),
-.small-window #Text2Image .basic-button:not(.image_editor_newlayer_button, .seed-button, .prompt-copy-button) {
-    min-height: 44px;
-}
-
 /* Stage top band: the Params, Quick Tools and Batch chips live here, above the pixels. */
 .small-window #current_image {
-    padding: 60px var(--cd-gutter) var(--cd-gutter);
-}
-
-.small-window .current_image_small {
-    padding-top: 60px !important;
+    padding: var(--cd-stage-top) var(--cd-gutter) var(--cd-gutter);
 }
 
 .small-window #Text2Image #welcome_message {
     padding-top: 0;
 }
 
-/* Empty state: centred on the stage between the chip band and the dock (tokens.md: Validation).
-   Core only has the welcome node in the stage while no image is shown (GenerateTab.cshtml:37). */
+/* Empty state, centred between the chip band and the dock. The welcome node is only in the stage while
+   no image is shown (GenerateTab.cshtml:37). */
 .small-window #current_image > #welcome_message {
     top: 45%;
     transform: translateY(-50%);
 }
 
-/* Edge chips (tokens.md: Edge chips; genpage.css:2953-2990; created at layout.js:589-596). */
+/* Edge chips (genpage.css:2953-2990; created at layout.js:589-596). */
 .small-window .mobile-edge-hint-left,
 .small-window .mobile-edge-hint-right {
     position: absolute;
@@ -1531,11 +1462,12 @@ input[type="checkbox"] {
     color: var(--text-soft);
 }
 
+/* Quick Tools centred in the chip band. */
 .small-window .t2i-area-quicktools {
-    position: absolute !important;
-    top: 8px !important;
+    position: absolute !important; /* genpage.css:2772 */
+    top: 8px !important; /* inline style.top from layout.js:288 */
     left: 50%;
-    right: auto !important;
+    right: auto !important; /* genpage.css:2773 and inline style.right from layout.js:289 */
     transform: translateX(-50%);
     min-height: 44px;
     display: inline-flex;
@@ -1552,7 +1484,7 @@ input[type="checkbox"] {
 .small-window #alt_prompt_region {
     background: var(--background-soft);
     border-top: 1px solid var(--light-border);
-    padding: 8px var(--cd-gutter) 8px;
+    padding: 8px var(--cd-gutter);
 }
 
 .small-window .alt_prompt_main_line {
@@ -1563,22 +1495,21 @@ input[type="checkbox"] {
     gap: 8px;
 }
 
-.small-window .alt_prompt_textbox {
+.small-window .alt_prompt_textbox,
+.small-window #alt_negativeprompt_textbox {
     font: 400 16px/22px var(--bs-body-font-family);
+}
+
+.small-window .alt_prompt_textbox {
     min-height: 44px;
     max-height: calc(22px * 4 + 16px);
     overflow-y: auto;
     padding: 10px 12px;
 }
 
-.small-window #alt_negativeprompt_textbox {
-    font-size: 16px;
-    line-height: 22px;
-}
-
 .small-window .alt-text-tokencount-wrapper {
     grid-area: count;
-    position: static !important;
+    position: static !important; /* genpage.css:1700 */
     width: auto;
 }
 
@@ -1643,34 +1574,14 @@ input[type="checkbox"] {
     flex: 1 1 0;
 }
 
-.cd-library-button {
-    display: none;
-}
-
-.small-window.mobile-panel-bottom-open .alt_prompt_region,
-.small-window.mobile-panel-bottom-open .cd-library-button {
-    visibility: hidden;
-}
-
-/* Top status bar on the phone: first in core's flex column (genpage.css:9-20). */
+/* The status bar is first in core's phone flex column (genpage.css:9-20). */
 .small-window > .top-status-bar-wrapper {
     order: -1;
     flex: 0 0 auto;
 }
 
-/* Users on the phone (tokens.md: U1-U14). */
-.small-window .batch-gear-button {
-    width: 44px;
-    height: 44px;
-    line-height: 44px;
-}
-
-.small-window .manage-users-left-header .basic-button {
-    min-height: 44px;
-}
-
+/* Users (tokens.md: U9-U14). */
 .small-window #manage_users_rightbox .basic-button {
-    min-height: 44px;
     margin: 4px 4px 4px 0;
 }
 
@@ -1686,14 +1597,16 @@ input[type="checkbox"] {
 }
 
 /* =====================================================================
-   Phone bottom navigation (tokens.md: Phone geometry contract).
-   Opt-in and off by default: calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab
-   Layout toggle (localStorage, per device), and derives ONE state, body.cd-nav-visible
-   (mobile layout mode, no open sheet, no IME, no focused text entry), which drives the
-   nav's placement, its space reservation and the Save footer offset below.
+   Phone bottom navigation (tokens.md: Phone geometry contract). Opt-in and off by default:
+   calm-dark.js adds body.cd-bottom-nav from the User > Generate Tab Layout toggle (per device) and
+   derives ONE state, body.cd-nav-visible (mobile layout mode, no open sheet, no IME, no focused text
+   entry), which drives the nav's placement, its space reservation and the Save footer offset.
    ===================================================================== */
 
-/* Enabled but not visible (sheet open, IME, typing): out of the way. */
+.cd-library-button {
+    display: none;
+}
+
 body.cd-bottom-nav.small-window:not(.cd-nav-visible) > #toptablist {
     display: none;
 }
@@ -1717,19 +1630,19 @@ body.cd-nav-visible > #toptablist {
     border-bottom: none;
 }
 
-/* Only core's Quick Tools spacer (Text2Image.cshtml:68-70): the one tab link without an href.
-   Extension tabs that happen to use .ms-auto keep their place. */
+/* Only core's Quick Tools spacer (Text2Image.cshtml:68-70), the one tab link without an href; extension
+   tabs that use .ms-auto keep their place. Permission-hidden tabs carry an inline display:none
+   (permissions.js:27-38) and never render. */
 body.cd-nav-visible > #toptablist > .nav-item:has(> .nav-link:not([href])) {
     display: none;
 }
 
-/* Tabs hidden by permissions carry an inline display:none (permissions.js:27-38) and never render. */
 body.cd-nav-visible > #toptablist > .nav-item {
     flex: 1 1 0;
     min-width: 56px;
 }
 
-/* Icon line plus up to two label lines, clamped; the accessible name is always the full label. */
+/* An icon line plus up to two clamped label lines; the accessible name is always the full label. */
 body.cd-nav-visible > #toptablist .nav-link {
     position: relative;
     height: 56px;
@@ -1751,17 +1664,23 @@ body.cd-nav-visible > #toptablist .nav-link {
     box-shadow: none;
 }
 
-/* Decorative ligature icon; the "/ ''" alt text keeps it out of the accessibility tree. */
+body.cd-nav-visible > #toptablist .nav-link:active {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.cd-nav-visible > #toptablist .nav-link.active {
+    color: var(--text-strong);
+    box-shadow: inset 0 2px 0 var(--text-strong);
+}
+
+/* Decorative ligature icons. The second content value's empty alt text keeps them out of the
+   accessibility tree; the first is the fallback for browsers without CSS content alt text. */
 body.cd-nav-visible > #toptablist .nav-link::before {
     content: "extension";
     content: "extension" / "";
     display: block;
     margin-bottom: 2px;
-    font-family: "Material Symbols Outlined";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 20px;
-    line-height: 20px;
+    font: normal 20px/20px "Material Symbols Outlined";
     letter-spacing: normal;
     text-transform: none;
     white-space: nowrap;
@@ -1799,29 +1718,31 @@ body.cd-nav-visible > #toptablist .nav-link[href="#server_tab"]::before {
     content: "dns" / "";
 }
 
-body.cd-nav-visible > #toptablist .nav-link:active {
-    background: rgba(255, 255, 255, 0.06);
-}
-
-body.cd-nav-visible > #toptablist .nav-link.active {
-    color: var(--text-strong);
-    box-shadow: inset 0 2px 0 var(--text-strong);
-}
-
 /* Reservation on Generate: core counts this strip in getMobileBottomPeekPx() (layout.js:449-457). */
 body.cd-nav-visible #bottombartabcollection {
     padding-bottom: var(--cd-nav-h);
     border-bottom: none;
 }
 
-/* The collapsed peek is one row: Model, queue and Library. The library tabs live in the open sheet,
-   and the Presets and LoRAs summaries (shown inline by presets.js:419 and loras.js:256) stay there too. */
+/* Reservation on every other tab pane (Simple, Utilities, User, Server, extension tabs). */
+body.cd-nav-visible > .tab-content > .tab-pane:not(#Text2Image) {
+    box-sizing: border-box;
+    padding-bottom: var(--cd-nav-h);
+}
+
+body.cd-nav-visible .settings_submit_confirmer {
+    bottom: var(--cd-nav-h);
+    padding-bottom: 12px;
+}
+
+/* The collapsed peek is one row: Model, queue and Library. Library tabs, Presets and LoRAs live in the
+   open sheet. */
 body.cd-nav-visible #bottombartabcollection .nav-item {
     display: none;
 }
 
 body.cd-nav-visible #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
-    display: none !important; /* beats core's inline style.display (presets.js:419, loras.js:256) */
+    display: none !important; /* inline style.display from presets.js:419, loras.js:256 */
 }
 
 body.cd-bottom-nav.small-window #bottom_info_bar {
@@ -1850,14 +1771,6 @@ body.cd-bottom-nav.small-window .cd-library-button:active {
     background: rgba(255, 255, 255, 0.06);
 }
 
-/* Reservation elsewhere: Simple, Utilities, User, Server and extension tab panes. */
-body.cd-nav-visible > .tab-content > .tab-pane:not(#Text2Image) {
-    box-sizing: border-box;
-    padding-bottom: var(--cd-nav-h);
-}
-
-/* Save footer sits above the nav only while the nav is visible. */
-body.cd-nav-visible .settings_submit_confirmer {
-    bottom: var(--cd-nav-h);
-    padding-bottom: 12px;
+.small-window.mobile-panel-bottom-open .cd-library-button {
+    visibility: hidden;
 }
