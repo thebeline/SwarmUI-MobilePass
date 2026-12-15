@@ -171,7 +171,7 @@ Set these on `:root` in a theme stylesheet to override the structural defaults. 
 |---|---|---|
 | `--mp-nav-bg` | Bar surface | `--background-panel`, then `--background`, then `Canvas` |
 | `--mp-nav-border` | Bar and Library dividers | `--light-border`, then `--emphasis`, then `CanvasText` |
-| `--mp-nav-fg` | Inactive tab labels and icons | `--text-soft`, then `--text`, then `CanvasText` |
+| `--mp-nav-fg` | Inactive tab labels and icons | 70% `--text-soft` mixed with `--text` to retain contrast; falls back to `--text` or `CanvasText` |
 | `--mp-nav-fg-active` | Active labels, icons and marker | `--text`, then `CanvasText` |
 | `--mp-nav-pressed` | Pressed wash | `--text` (or `CanvasText`) mixed 14% with transparent |
 
