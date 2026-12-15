@@ -4,7 +4,8 @@
     --mp-nav-bg: var(--background-panel, var(--background, Canvas));
     --mp-nav-border: var(--light-border, var(--emphasis, CanvasText));
     --mp-nav-fg: var(--text-soft, var(--text, CanvasText));
-    --mp-nav-fg-active: var(--text-strong, var(--text, CanvasText));
+    /* Catppuccin uses --text-strong for text on accent fills, not on the panel (ctp_latte.css:10-12). */
+    --mp-nav-fg-active: var(--text, CanvasText);
     --mp-nav-pressed: color-mix(in srgb, var(--text, CanvasText) 14%, transparent);
 }
 

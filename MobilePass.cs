@@ -39,25 +39,25 @@ public class MobilePass : Extension
     }
 
     /// <summary>Reads the calling user's preference; only an explicitly stored "never" opts out.</summary>
-    public static JObject MobilePassGetBottomNav(Session session)
+    public static Task<JObject> MobilePassGetBottomNav(Session session)
     {
         string mode = session.User.GetGenericData(DataName, BottomNavKey);
-        return new JObject() { ["mode"] = mode == "never" ? "never" : "auto" };
+        return Task.FromResult(new JObject() { ["mode"] = mode == "never" ? "never" : "auto" });
     }
 
     /// <summary>Saves the calling user's phone bottom navigation preference.</summary>
-    public static JObject MobilePassSetBottomNav(Session session, string mode)
+    public static Task<JObject> MobilePassSetBottomNav(Session session, string mode)
     {
         if (mode != "auto" && mode != "never")
         {
-            return new JObject() { ["error"] = "Bottom navigation must be auto or never." };
+            return Task.FromResult(new JObject() { ["error"] = "Bottom navigation must be auto or never." });
         }
         // SaveGenericData is a no-op in these cases (src/Accounts/User.cs:155-169).
         if (Program.NoPersist || !session.User.MayCreateSessions)
         {
-            return new JObject() { ["error"] = "Bottom navigation settings cannot be saved for this session." };
+            return Task.FromResult(new JObject() { ["error"] = "Bottom navigation settings cannot be saved for this session." });
         }
         session.User.SaveGenericData(DataName, BottomNavKey, mode);
-        return new JObject() { ["mode"] = mode };
+        return Task.FromResult(new JObject() { ["mode"] = mode });
     }
 }
