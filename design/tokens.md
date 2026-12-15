@@ -141,27 +141,41 @@ The family is Inter, which SwarmUI already ships. Extend the `font-family` rule 
 
 ## Phone geometry contract (item 1)
 
-Calm Dark enables the bottom nav in **Mobile layout mode** (`body.small-window`), which follows the viewport (< 768px) unless the user forces Mobile or Desktop (`layout.js:151,664-675`). `calm-dark.js` owns `body.cd-bottom-nav` while the theme is active and derives **one** state: `body.cd-nav-visible` = Calm Dark active ∧ `small-window` ∧ no open library sheet ∧ no `mobile-keyboard-open` ∧ no focused text entry (text-like `input`, `textarea`; **not** `select`). That class alone drives placement, the reservation and the Save footer offset, so they can never disagree (r3).
+**Bottom navigation (phone layout)** is an account preference: **Auto** (default) enables it under any theme in **Mobile layout mode** (`body.small-window`), which follows the viewport (< 768px) unless the user forces Mobile or Desktop (`layout.js:151,664-675`). **Never** leaves the stock navigation and library layout in place. `bottom-nav.js` owns `body.mp-bottom-nav` only while enabled in Mobile layout and derives **one** visible state: `body.mp-nav-visible` = enabled ∧ `small-window` ∧ no open library sheet ∧ no `mobile-keyboard-open` ∧ no focused text entry (text-like `input`, `textarea`, editable elements; **not** `select`). That class alone drives placement, reservation and the Save footer offset.
 
 | Rule | CSS | Why it is safe |
 |---|---|---|
-| Nav height token | `:root { --cd-nav-h: calc(56px + env(safe-area-inset-bottom)); }` | Defined once |
-| Nav placement | `body.cd-nav-visible > #toptablist { position: fixed; bottom: 0; height: var(--cd-nav-h); z-index: 33; transform: none; margin: 0; overflow-x: auto }` | Out of flow, so `rootTop` drops to the top of the tab content. Plain declarations win by specificity over core's collapse transform (`genpage.css:14-19`); no `!important` |
-| Nav hidden | `body.cd-bottom-nav.small-window:not(.cd-nav-visible) > #toptablist { display: none; }` | Sheet open, IME open or text entry focused: the nav never rides on the keyboard or under the sheet |
+| Nav height token | `:root { --mp-nav-h: calc(56px + env(safe-area-inset-bottom, 0px)); }` | Defined once |
+| Nav placement | `body.mp-nav-visible > #toptablist { position: fixed; bottom: 0; height: var(--mp-nav-h); z-index: 33; transform: none; margin: 0; overflow-x: auto }` | Out of flow, so `rootTop` drops to the top of the tab content. Plain declarations win by specificity over core's collapse transform (`genpage.css:14-19`); no `!important` |
+| Nav hidden | `body.mp-bottom-nav.small-window:not(.mp-nav-visible) > #toptablist { display: none; }` | Sheet open, IME open or text entry focused: the nav never rides on the keyboard or under the sheet |
 | Drop Quick Tools spacer | `#toptablist > .nav-item:has(> .nav-link:not([href]))` | Only core's href-less placeholder (`Text2Image.cshtml:68-70`); extension tabs using `.ms-auto` keep their place |
 | Keep native tabs | The same `<li data-requiredpermission>` items (`Text2Image.cshtml:52-67`); permission-hidden tabs carry inline `display:none` (`permissions.js:27-38`) | The nav is not rebuilt |
 | Labels | Icon line (20px ligature, `content: "x" / ""` so it has no accessible name) + label clamped to two lines at 11/13, `overflow-wrap: anywhere`; the link text stays the full accessible name | "Comfy Workflow" wraps instead of clipping |
-| Focus | `.nav-tabs .nav-link:focus-visible { outline-offset: -4px }` on every clipped strip | The ring sits inside the 56px box |
-| **Reservation on Generate** | `body.cd-nav-visible #bottombartabcollection { padding-bottom: var(--cd-nav-h); }` | Core already counts this strip's bounding height in the peek (`layout.js:449-457`); no core method is overridden |
-| **Reservation elsewhere** | `body.cd-nav-visible > .tab-content > .tab-pane:not(#Text2Image) { padding-bottom: var(--cd-nav-h); }` | Simple, Utilities, User, Server and extension tabs |
-| Save footer | `body.cd-nav-visible .settings_submit_confirmer { bottom: var(--cd-nav-h); }` | Same state as the nav |
+| Focus | `.nav-tabs .nav-link:focus-visible { outline-offset: -4px }` on the clipped bottom strip (Calm Dark also insets focus on other tab strips) | The ring sits inside the 56px box |
+| **Reservation on Generate** | `body.mp-nav-visible #bottombartabcollection { padding-bottom: var(--mp-nav-h); }` | Core already counts this strip's bounding height in the peek (`layout.js:449-457`); no core method is overridden |
+| **Reservation elsewhere** | `body.mp-nav-visible > .tab-content > .tab-pane:not(#Text2Image) { padding-bottom: var(--mp-nav-h); }` | Simple, Utilities, User, Server and extension tabs |
+| Save footer | `body.mp-nav-visible .settings_submit_confirmer { bottom: var(--mp-nav-h); }` | Same state as the nav |
 | Prompt under IME | `.small-window .alt_prompt_textbox { font: 400 16px/22px; max-height: calc(22px * 4 + 16px); overflow-y: auto; }` | The action row stays visible at 52px |
 | Dock order | `.small-window .alt_prompt_main_line { grid-template-areas: "boxes boxes boxes" "add count buttons"; }` | Replaces `genpage.css:1619-1630`. Core reads `altRegion.offsetHeight` (`layout.js:746-748`) |
 | Library affordance | Collapsed peek = one 44px row: Model select (16px, label dropped so the name has room) + "Presets (n)" / "LoRAs (n)" indicators + queue text, ellipsised, and a 44px "Library" button calling core's `openMobilePanel('bottom')`. Library tabs and the Presets/LoRAs wrappers (`#current_presets_wrapper`, `#current_loras_wrapper`; core writes inline display at `presets.js:419`, `loras.js:256`) are hidden while collapsed, in both nav states | Full tools stay inside the sheet |
-| Selections in the sheet | Open sheet: the info bar wraps and the two wrappers become full-width rows above the library tabs. One row per selection (`presets.js:381-392`, `loras.js:116-240`): name (LoRA names clamp to two lines), confinement select sized to its label (`field-sizing: content`), 72px weight input, 44px remove. Every control is 44px tall at 16px | `GenerateTab.cshtml:158-164` |
+| Selections in the sheet | Open sheet: the info bar wraps and the two wrappers become full-width rows above the library tabs. One row per selection (`presets.js:381-392`, `loras.js:116-240`): name (LoRA names clamp to two lines), confinement select sized to its label (`field-sizing: content`), 72px weight input, 44px remove. Controls are 44px tall, with 16px text inputs and selects | `GenerateTab.cshtml:158-164` |
 | Edge chips | `.mobile-edge-hint-left/-right` become 44px chips in the top corners. JS keeps core's glyph nodes (`aria-hidden`), adds the "Params"/"Batch n" label and button semantics, and restores the original nodes and attributes on exit | `genpage.css:2953-2990`; `layout.js:589-596` |
 
 **Gesture boundary:** while the nav is visible, a `touchstart` on it stops propagation, so core's document-level panel/top-bar handler (`layout.js:1041-1064`) never sees nav touches; horizontal scrolling and native clicks are untouched. In 412×915 emulation a vertical drag starting 10px above the bottom on a nav link no longer opens the sheet. **Not yet verified on hardware:** OS gesture-nav edges, iOS Safari's toolbar, real IME resize timing, and short viewports (≤ 640px).
+
+### Theme tokens
+
+Set these on `:root` in a theme stylesheet to override the structural defaults. Keep inactive and active text readable against the navigation surface; active text also supplies the inset selection marker.
+
+| Token | Used for | Default |
+|---|---|---|
+| `--mp-nav-bg` | Bar surface | `--background-panel`, then `--background`, then `Canvas` |
+| `--mp-nav-border` | Bar and Library dividers | `--light-border`, then `--emphasis`, then `CanvasText` |
+| `--mp-nav-fg` | Inactive tab labels and icons | `--text-soft`, then `--text`, then `CanvasText` |
+| `--mp-nav-fg-active` | Active labels, icons and marker | `--text-strong`, then `--text`, then `CanvasText` |
+| `--mp-nav-pressed` | Pressed wash | `--text` (or `CanvasText`) mixed 14% with transparent |
+
+Calm Dark sets these tokens to its original palette. The structural stylesheet loads SwarmUI's Material Symbols font from `/fonts/MaterialSymbolsOutlined.woff2` even on legacy themes that do not load `modern.css`.
 
 ## Phone swipe (item 3)
 
@@ -219,17 +233,17 @@ Stacking comes from `Assets/mobile-layout.css:19-54`. Rows are built at `src/www
 
 ## Extension JS (complete list)
 
-| # | What | Touches | Risk |
-|---|---|---|---|
-| J1 | Status label: `data-cd-status` on `#current_image` from the tracked block's progress width, `num_models_loading` and `num_backends_waiting` | Read-only `MutationObserver` on `#current_image_batch` (`generatehandler.js:253-258`); reads globals from `main.js:69-76` | Low |
-| J2 | Release-to-select swipe plus the `n / total` counter and 44px prev/next | Passive listeners on `#current_image`; calls `shiftToNextImagePreview` | Low–medium (must not `preventDefault` on `touchstart`) |
-| J3 | Button semantics for edge hints and `+`; edge-chip text (translated "Params", batch count) | Attributes and keydown only (`layout.js:589-596`; `GenerateTab.cshtml:103`) | Low |
-| J4 | `.cd-selected` on the clicked user/role row | Wraps `clickUser`/`clickRole` (`servertab.js:166,281`) to toggle a class after the call | Low |
-| J5 | Library button in the peek → `genTabLayout.openMobilePanel('bottom')` | One click handler | Low |
-| J6 | **Dropped (r3).** The first-run 176px History height wrote a theme preference into core's persisted splitter cookie. The script now only deletes its old sentinel key `calm_dark_history_default_applied` once; `barspot_*` state is never touched | `localStorage.removeItem` of that one key | None |
-| J7 | Peek selection indicators: "Presets (n)" / "LoRAs (n)" buttons after core's wrappers, counted from core's rows; a tap clicks core's own `#Presets-Tab` / `#Loras-Tab` link (whose handler opens the sheet, `layout.js:1143-1154`). Also gives core's click-only `.preset-remove-button` divs button semantics and a named label | Observers on the wrappers' `style` and the lists' children; attributes removed on exit | Low |
+| Script | What | Touches |
+|---|---|---|
+| `bottom-nav.js` | Reads the account preference, adds the User → Generate Tab Layout select, saves immediately and reverts the control on failure | Extension APIs `MobilePassGetBottomNav` (`read_user_settings`) and `MobilePassSetBottomNav` (`edit_user_settings`); core's generic user data store |
+| `bottom-nav.js` | Derives the single visible state, stops nav touches at the strip, and adds Library, preset/LoRA count buttons and accessible row remove actions; restores core's DOM when disabled | Body class/focus and selection observers; existing tab links and `genTabLayout.openMobilePanel('bottom')`; no core methods are replaced |
+| `bottom-nav.js` | Removes obsolete Calm Dark keys and stale toggles | `calm_dark_history_default_applied`, `calm_dark_bottom_nav` and `.cd-nav-toggle`; no `barspot_*` state is touched |
+| `calm-dark.js` | Status label and pager for the selected result; release-to-select swipe | Observes stage and batch; calls `shiftToNextImagePreview` |
+| `calm-dark.js` | Labels Params/Batch edge hints and gives click-only Generate controls button semantics | Attributes, translated labels and keyboard handlers |
+| `calm-dark.js` | Mirrors idle Interrupt into native disabled state and relayouts when the in-flow status bar changes height | Interrupt class and status-bar size observers |
+| `calm-dark.js` | Marks the current user/role row and adds keyboard activation | Observes the user/role lists and their detail pane |
 
-**Not needed:** geometry overrides. The nav contract is CSS-only through the peek padding. Interrupt idle, switches, tiles, users styling and the dock reorder are also CSS.
+Calm Dark's script activates only with its stylesheet and restores its changes when the theme is switched. The structural navigation remains active across theme switches.
 
 ## Validation: acceptance in the live install
 
@@ -246,6 +260,6 @@ These were not rendered as static frames, because the owner moved iteration to t
 
 ## Open questions for Mike
 
-1. ~~Should the bottom nav ship on by default in small-window mode, or behind a user setting?~~ Resolved: selecting Calm Dark enables it in Mobile layout mode; no separate setting.
+1. ~~Should the bottom nav ship on by default in small-window mode, or behind a user setting?~~ Resolved: a per-user setting enables bottom navigation under any theme in Mobile layout mode by default.
 2. Should Calm Dark be a separate Theme entry, or replace Modern Dark for this install?
 3. ~~Is the J6 first-run History height (176px) wanted?~~ Resolved in r3: dropped; History keeps SwarmUI's native height.

@@ -1,0 +1,397 @@
+/* Theme-independent phone chrome. The later theme sheets may override the five colour tokens. */
+:root {
+    --mp-nav-h: calc(56px + env(safe-area-inset-bottom, 0px));
+    --mp-nav-bg: var(--background-panel, var(--background, Canvas));
+    --mp-nav-border: var(--light-border, var(--emphasis, CanvasText));
+    --mp-nav-fg: var(--text-soft, var(--text, CanvasText));
+    --mp-nav-fg-active: var(--text-strong, var(--text, CanvasText));
+    --mp-nav-pressed: color-mix(in srgb, var(--text, CanvasText) 14%, transparent);
+}
+
+/* Legacy themes omit the face at css/themes/modern.css:6-11. Use the same core asset under our own
+   family name so a live theme switch cannot change the face used by the navigation. */
+@font-face {
+    font-family: "MP Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    src: url('/fonts/MaterialSymbolsOutlined.woff2') format('woff2');
+}
+
+/* Peek (D11; GenerateTab.cshtml:158-164). Collapsed, it is one quiet 44px row: Model, the "Presets (n)" and
+   "LoRAs (n)" buttons (bottom-nav.js, selection indicators) that open the sheet on that tab, and the queue.
+   In the open sheet the row wraps, and core's own Presets and LoRAs wrappers become full-width rows above
+   the library tabs, with the weight, confinement and remove controls at phone size. Core measures this bar
+   for the peek height (layout.js:449-457) after it syncs the panel classes (:340-341, :357-358). */
+.mp-bottom-nav.small-window #bottom_info_bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px 0 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-top: 1px solid var(--mp-nav-border);
+}
+
+.mp-bottom-nav.small-window #bottom_info_bar .bottom-info-bar-component {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mp-bottom-nav.small-window #bottom_info_bar .bottom-info-bar-component:has(.num_jobs_span) {
+    flex: 1 1 0;
+}
+
+/* A 44px, 16px Model select that shrinks before it clips; max-width caps core's inline width from
+   autoSelectWidth (site.js:701-712). Collapsed, the select stands alone: the "Model:" label (b and text,
+   GenerateTab.cshtml:160) is dropped to give the name room next to the indicators and Library. */
+.mp-bottom-nav.small-window #bottom_info_bar .bottom-info-bar-component:has(> #current_model) {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    padding-left: 0;
+    border-left: none;
+}
+
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar .bottom-info-bar-component:has(> #current_model) {
+    font-size: 0;
+}
+
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar .bottom-info-bar-component:has(> #current_model) > b {
+    display: none;
+}
+
+.mp-bottom-nav.small-window #current_model {
+    flex: 0 1 auto;
+    min-width: 44px;
+    height: 44px;
+    max-width: 100%;
+    margin-left: 6px;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #current_model {
+    margin-left: 0;
+}
+
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
+    display: none !important; /* inline style.display from presets.js:419, loras.js:256 */
+}
+
+.mp-peek-chip {
+    display: none;
+}
+
+/* The visible pill is 32px; transparent block borders keep the target at 44px. */
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar > .mp-peek-chip:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 10px;
+    border: 6px solid transparent;
+    border-inline-width: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--mp-nav-pressed) 50%, transparent) padding-box;
+    color: var(--text, CanvasText);
+    font: 500 13px/18px var(--bs-body-font-family);
+    white-space: nowrap;
+}
+
+.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar > .mp-peek-chip:not([hidden]):active {
+    background-color: var(--mp-nav-pressed);
+}
+
+.mp-bottom-nav.small-window.mobile-panel-bottom-open #bottom_info_bar {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    padding-right: 16px;
+    padding-bottom: 8px;
+}
+
+/* Core's empty info and queue slots (GenerateTab.cshtml:159,163) would otherwise hold a divider or a blank line. */
+.mp-bottom-nav.small-window #bottom_info_bar > .bottom-info-bar-component:has(> :is(.other_info_span, .num_jobs_span):empty) {
+    display: none;
+}
+
+.mp-bottom-nav.small-window.mobile-panel-bottom-open #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) {
+    order: 1;
+    flex: 1 1 100%;
+    overflow: visible;
+    padding: 4px 0 0;
+    border-left: none;
+}
+
+/* "Current presets (n, …):" and "Current LoRAs (n):" read as section labels. */
+.mp-bottom-nav.small-window #bottom_info_bar > :is(#current_presets_wrapper, #current_loras_wrapper) > span:first-child {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--mp-nav-fg);
+}
+
+.mp-bottom-nav.small-window #bottom_info_bar :is(#current_preset_list_view, #current_lora_list_view) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* One row per selection (presets.js:381-392, loras.js:116-240): label, then controls. Core's pill
+   (genpage.css:653-659) drops its right border. */
+.mp-bottom-nav.small-window #bottom_info_bar .preset-in-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 0 0 12px;
+    border: 1px solid var(--mp-nav-border);
+    border-radius: 6px;
+    background: var(--background-soft, var(--mp-nav-bg));
+    color: var(--mp-nav-fg-active);
+    font-size: 14px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* Long LoRA names wrap to two lines; tapping the name still opens core's info popover (loras.js:219-224). */
+.mp-bottom-nav.small-window #current_lora_list_view .lora-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Confinement: core sizes it inline for its own font, which clips at 16px (loras.js:150-156). Size it to the
+   selected label instead; without field-sizing it falls back to the widest option. */
+.mp-bottom-nav.small-window #current_lora_list_view .preset-in-list > select {
+    flex: 0 0 auto;
+    field-sizing: content;
+    width: auto !important; /* inline style.width from loras.js:155 */
+    min-width: 44px;
+    max-width: 128px;
+    height: 44px;
+    padding: 0 4px;
+    font-size: 16px;
+}
+
+.mp-bottom-nav.small-window #current_lora_list_view .lora-weight-input {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 44px;
+    padding: 0 6px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.mp-bottom-nav.small-window #bottom_info_bar .preset-remove-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mp-nav-fg);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* No sticky red hover on touch (genpage.css:674-676). */
+.mp-bottom-nav.small-window #bottom_info_bar .preset-remove-button:hover {
+    background: transparent;
+}
+
+.mp-bottom-nav.small-window #bottom_info_bar .preset-remove-button:active {
+    background: var(--mp-nav-pressed);
+    color: var(--mp-nav-fg-active);
+}
+
+/* =====================================================================
+   Phone bottom navigation (tokens.md: Phone geometry contract).
+   bottom-nav.js adds body.mp-bottom-nav when Auto is active in Mobile layout and derives ONE state,
+   body.mp-nav-visible (mobile layout mode, no open sheet, no IME, no focused text entry),
+   which drives the nav's placement, its space reservation and the Save footer offset.
+   ===================================================================== */
+
+.mp-library-button {
+    display: none;
+}
+
+body.mp-bottom-nav.small-window:not(.mp-nav-visible) > #toptablist {
+    display: none;
+}
+
+body.mp-nav-visible > #toptablist {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--mp-nav-h);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    z-index: 33;
+    transform: none;
+    margin: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--mp-nav-bg);
+    border-top: 1px solid var(--mp-nav-border);
+    border-bottom: none;
+}
+
+/* Only core's Quick Tools spacer (Text2Image.cshtml:68-70), the one tab link without an href; extension
+   tabs that use .ms-auto keep their place. Permission-hidden tabs carry an inline display:none
+   (permissions.js:27-38) and never render. */
+body.mp-nav-visible > #toptablist > .nav-item:has(> .nav-link:not([href])) {
+    display: none;
+}
+
+body.mp-nav-visible > #toptablist > .nav-item {
+    flex: 1 1 0;
+    min-width: 56px;
+}
+
+/* An icon line plus up to two clamped label lines; the accessible name is always the full label. */
+body.mp-nav-visible > #toptablist .nav-link {
+    position: relative;
+    height: 56px;
+    min-height: 56px;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-box-pack: center;
+    -webkit-line-clamp: 3;
+    padding: 4px 2px;
+    font-size: 11px;
+    line-height: 13px;
+    font-weight: 500;
+    text-align: center;
+    white-space: normal;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--mp-nav-fg);
+    box-shadow: none;
+}
+
+/* Keep the focus indicator inside the clipped strip. */
+body.mp-nav-visible > #toptablist .nav-link:focus-visible {
+    outline-offset: -4px;
+}
+
+body.mp-nav-visible > #toptablist .nav-link:active {
+    background: var(--mp-nav-pressed);
+}
+
+body.mp-nav-visible > #toptablist .nav-link.active {
+    color: var(--mp-nav-fg-active);
+    box-shadow: inset 0 2px 0 var(--mp-nav-fg-active);
+}
+
+/* Decorative ligature icons. The second content value's empty alt text keeps them out of the
+   accessibility tree; the first is the fallback for browsers without CSS content alt text. */
+body.mp-nav-visible > #toptablist .nav-link::before {
+    content: "extension";
+    content: "extension" / "";
+    display: block;
+    margin-bottom: 2px;
+    font: normal 20px/20px "MP Material Symbols Outlined";
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#Simple"]::before {
+    content: "web_asset";
+    content: "web_asset" / "";
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#Text2Image"]::before {
+    content: "image";
+    content: "image" / "";
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#comfyworkflow"]::before {
+    content: "account_tree";
+    content: "account_tree" / "";
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#utilities_tab"]::before {
+    content: "handyman";
+    content: "handyman" / "";
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#user_tab"]::before {
+    content: "person";
+    content: "person" / "";
+}
+
+body.mp-nav-visible > #toptablist .nav-link[href="#server_tab"]::before {
+    content: "dns";
+    content: "dns" / "";
+}
+
+/* Reservation on Generate: core counts this strip in getMobileBottomPeekPx() (layout.js:449-457). */
+body.mp-nav-visible #bottombartabcollection {
+    padding-bottom: var(--mp-nav-h);
+    border-bottom: none;
+}
+
+/* Reservation on every other tab pane (Simple, Utilities, User, Server, extension tabs). */
+body.mp-nav-visible > .tab-content > .tab-pane:not(#Text2Image) {
+    box-sizing: border-box;
+    padding-bottom: var(--mp-nav-h);
+}
+
+body.mp-nav-visible .settings_submit_confirmer {
+    bottom: var(--mp-nav-h);
+    padding-bottom: 12px;
+}
+
+/* The collapsed peek is one row: Model, the selection indicators, queue and Library. The library tabs live
+   in the open sheet; the Presets and LoRAs rows are handled with the peek above, for both nav states. */
+body.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottombartabcollection .nav-item {
+    display: none;
+}
+
+body.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) #bottom_info_bar {
+    padding-right: 0;
+}
+
+/* Collapsed only: in the open sheet the bar wraps, and a hidden button would hold a row. */
+body.mp-bottom-nav.small-window:not(.mobile-panel-bottom-open) .mp-library-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: none;
+    border-left: 1px solid var(--mp-nav-border);
+    background: transparent;
+    color: var(--text, CanvasText);
+    font: 500 13px/18px var(--bs-body-font-family);
+}
+
+body.mp-bottom-nav.small-window .mp-library-button:active {
+    background: var(--mp-nav-pressed);
+}

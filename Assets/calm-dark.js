@@ -31,8 +31,6 @@ class CalmDarkTheme {
         this.suppressClick = null;
         /** Interrupt buttons this theme disabled while idle, re-enabled on exit (idle interrupt feature). */
         this.disabledByTheme = new Set();
-        /** The peek's "Presets (n)" and "LoRAs (n)" buttons with their core wrapper and list (selection indicators feature). */
-        this.selectionChips = [];
     }
 
     /** Returns true if the Calm Dark stylesheet is currently applied. */
@@ -100,10 +98,6 @@ class CalmDarkTheme {
         if (this.session) {
             this.deactivate();
         }
-        // Remove any checkbox left by an older build.
-        for (let stale of document.querySelectorAll('.cd-nav-toggle')) {
-            stale.remove();
-        }
         let controller = new AbortController();
         this.session = { controller: controller, signal: controller.signal, observers: [], undo: [], features: [], frame: 0 };
         for (let feature of this.getFeatures()) {
@@ -162,8 +156,6 @@ class CalmDarkTheme {
             { name: 'keyboard controls', missing: () => null, on: () => this.onKeyboardControls() },
             { name: 'idle interrupt', missing: () => this.missingInterrupt(), on: () => this.onInterrupt() },
             { name: 'status bar layout', missing: () => this.missingStatusBar(), on: () => this.onStatusBar() },
-            { name: 'bottom navigation', missing: () => this.missingBottomNav(), on: () => this.onBottomNav() },
-            { name: 'selection indicators', missing: () => this.missingSelectionChips(), on: () => this.onSelectionChips(), refresh: () => this.updateSelectionChips() },
             { name: 'user admin selection', missing: () => this.missingUserAdmin(), on: () => this.onUserAdmin() }
         ];
     }
@@ -220,18 +212,6 @@ class CalmDarkTheme {
                 elem.setAttribute(name, previous);
             }
         });
-    }
-
-    /** Adds a class to the body, removed on deactivation. */
-    setOwnedBodyClass(name, on) {
-        document.body.classList.toggle(name, on);
-        this.onUndo(() => document.body.classList.remove(name));
-    }
-
-    /** Inserts a node this script created; it is removed on deactivation. */
-    ownNode(node) {
-        this.onUndo(() => node.remove());
-        return node;
     }
 
     /** Coalesces refreshes from several observers into one per frame. */
@@ -665,168 +645,6 @@ class CalmDarkTheme {
         this.session.observers.push(observer);
     }
 
-    /* ===== Phone bottom navigation (tokens.md: Phone geometry contract) ===== */
-
-    missingBottomNav() {
-        if (typeof genTabLayout == 'undefined' || !genTabLayout || typeof genTabLayout.openMobilePanel != 'function') {
-            return 'genTabLayout.openMobilePanel()';
-        }
-        return this.findMissing(['translate'], ['toptablist', 'bottom_info_bar']);
-    }
-
-    /** Library button, the one derived nav-visible state, and the nav's touch boundary. */
-    onBottomNav() {
-        this.setOwnedBodyClass('cd-bottom-nav', true);
-        this.onUndo(() => document.body.classList.remove('cd-nav-visible'));
-        let library = document.createElement('button');
-        library.type = 'button';
-        library.className = 'cd-library-button';
-        library.textContent = translate('Library');
-        library.addEventListener('click', () => genTabLayout.openMobilePanel('bottom'));
-        document.getElementById('bottom_info_bar').appendChild(this.ownNode(library));
-        // Everything that can change whether the nav shows: panel/IME/layout body classes and focus.
-        this.observe(document.body, { attributes: true, attributeFilter: ['class'] }, () => this.updateNavVisible());
-        this.listen(document, 'focusin', () => this.updateNavVisible());
-        this.listen(document, 'focusout', () => this.queueNavVisible());
-        // Core's document touch handler treats #toptablist as collapsible top chrome and may start the
-        // library-sheet gesture near the bottom edge (layout.js:507,1041-1064). While the nav is the fixed
-        // bottom bar, its touches stop at the nav. Native horizontal scrolling and clicks are unaffected.
-        this.listen(document.getElementById('toptablist'), 'touchstart', (e) => this.onNavTouchStart(e), { passive: true });
-        this.updateNavVisible();
-    }
-
-    /** True while a text-entry control has focus (the IME fallback; a select does not open a keyboard). */
-    isTextEntryFocused() {
-        let elem = document.activeElement;
-        if (!elem || elem == document.body) {
-            return false;
-        }
-        if (elem.isContentEditable || elem.tagName == 'TEXTAREA') {
-            return true;
-        }
-        if (elem.tagName != 'INPUT') {
-            return false;
-        }
-        return !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'file', 'color', 'image', 'hidden'].includes((elem.getAttribute('type') || 'text').toLowerCase());
-    }
-
-    /** Focus moves through body between two fields; decide on the next frame. */
-    queueNavVisible() {
-        requestAnimationFrame(() => {
-            if (this.session) {
-                this.updateNavVisible();
-            }
-        });
-    }
-
-    /** The one derived state: body.cd-nav-visible drives the nav's placement, its space reservation and the Save footer offset. */
-    updateNavVisible() {
-        let classes = document.body.classList;
-        let visible = classes.contains('cd-bottom-nav') && classes.contains('small-window')
-            && !classes.contains('mobile-panel-bottom-open') && !classes.contains('mobile-keyboard-open') && !this.isTextEntryFocused();
-        if (classes.contains('cd-nav-visible') != visible) {
-            classes.toggle('cd-nav-visible', visible);
-            this.relayout();
-        }
-    }
-
-    /** Keeps nav touches out of core's document-level panel/top-bar gesture handler while the nav is shown. */
-    onNavTouchStart(e) {
-        if (document.body.classList.contains('cd-nav-visible')) {
-            e.stopPropagation();
-        }
-    }
-
-    /* ===== Peek selection indicators: "Presets (n)" and "LoRAs (n)" open the sheet on that tab ===== */
-
-    missingSelectionChips() {
-        if (typeof genTabLayout == 'undefined' || !genTabLayout || typeof genTabLayout.openMobilePanel != 'function') {
-            return 'genTabLayout.openMobilePanel()';
-        }
-        return this.findMissing(['translate'], ['bottom_info_bar', 'current_presets_wrapper', 'current_preset_list_view', 'current_loras_wrapper', 'current_lora_list_view']);
-    }
-
-    /** One button after each core wrapper (GenerateTab.cshtml:161-162). Core shows a wrapper by writing its inline display (presets.js:419, loras.js:256) and rebuilds its rows (presets.js:367-392, loras.js:105-257); both are watched. */
-    onSelectionChips() {
-        this.selectionChips = [];
-        let groups = [
-            ['current_presets_wrapper', 'current_preset_list_view', '#Presets-Tab', translate('Presets')],
-            ['current_loras_wrapper', 'current_lora_list_view', '#Loras-Tab', translate('LoRAs')]
-        ];
-        for (let [wrapperId, listId, href, label] of groups) {
-            let wrapper = document.getElementById(wrapperId);
-            let list = document.getElementById(listId);
-            let chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'cd-peek-chip';
-            chip.hidden = true;
-            chip.addEventListener('click', () => this.openLibraryTab(href));
-            wrapper.after(this.ownNode(chip));
-            this.selectionChips.push({ chip: chip, wrapper: wrapper, list: list, label: label });
-            this.observe(wrapper, { attributes: true, attributeFilter: ['style'] }, () => this.updateSelectionChips());
-            this.observe(list, { childList: true }, () => this.updateSelectionChips());
-        }
-        this.listen(document.getElementById('bottom_info_bar'), 'keydown', (e) => this.onRemoveKey(e));
-        this.onUndo(() => {
-            this.selectionChips = [];
-            for (let button of document.querySelectorAll('#bottom_info_bar .preset-remove-button[data-cd-button]')) {
-                for (let name of ['role', 'tabindex', 'aria-label', 'data-cd-button']) {
-                    button.removeAttribute(name);
-                }
-            }
-        });
-        this.updateSelectionChips();
-    }
-
-    /** Shows each button only while core shows its wrapper, with core's row count; labels the click-only remove controls. */
-    updateSelectionChips() {
-        for (let group of this.selectionChips) {
-            let rows = [...group.list.getElementsByClassName('preset-in-list')];
-            let count = group.wrapper.style.display == 'none' ? 0 : rows.length;
-            let text = `${group.label} (${count})`;
-            if (group.chip.textContent != text) {
-                group.chip.textContent = text;
-            }
-            group.chip.hidden = count == 0;
-            for (let row of rows) {
-                this.markRemoveButton(row);
-            }
-        }
-    }
-
-    /** Core's remove control is a click-only div (presets.js:383-390, loras.js:163-169); give it button semantics and the row's name. */
-    markRemoveButton(row) {
-        let button = row.querySelector('.preset-remove-button');
-        if (!button || button.dataset.cdButton) {
-            return;
-        }
-        let nameElem = row.querySelector('.lora-name');
-        let name = nameElem ? nameElem.textContent : (row.firstChild && row.firstChild.nodeType == Node.TEXT_NODE ? row.firstChild.textContent : '');
-        button.dataset.cdButton = 'true';
-        button.setAttribute('role', 'button');
-        button.setAttribute('tabindex', '0');
-        button.setAttribute('aria-label', `${translate('Remove')} ${name}`.trim());
-    }
-
-    /** Enter/Space on a focused remove control clicks it. */
-    onRemoveKey(e) {
-        let button = e.target.closest ? e.target.closest('.preset-remove-button[data-cd-button]') : null;
-        if (button && e.target == button) {
-            this.onButtonKey(e, button);
-        }
-    }
-
-    /** Opens the library sheet on a tab. Clicking core's own tab link selects it, and core's handler opens the sheet (layout.js:1143-1154). */
-    openLibraryTab(href) {
-        let tab = document.querySelector(`#bottombartabcollection a[href="${href}"]`);
-        if (tab) {
-            tab.click();
-        }
-        if (genTabLayout.isSmallWindow && !document.body.classList.contains('mobile-panel-bottom-open')) {
-            genTabLayout.openMobilePanel('bottom');
-        }
-    }
-
     /* ===== Server > Users: the shown user/role row gets the selection marker (tokens.md: U4, U6) ===== */
 
     missingUserAdmin() {
@@ -910,15 +728,6 @@ class CalmDarkTheme {
 }
 
 let calmDarkTheme = new CalmDarkTheme();
-
-// One-time cleanup of obsolete Calm Dark keys; SwarmUI's own barspot_* layout state is never touched.
-try {
-    localStorage.removeItem('calm_dark_history_default_applied');
-    localStorage.removeItem('calm_dark_bottom_nav');
-}
-catch (e) {
-    console.warn('Calm Dark: could not clear old localStorage keys', e);
-}
 
 /** Starts the watcher once SwarmUI's session is ready (main.js:987-992); never throws into core startup. */
 function calmDarkStart() {

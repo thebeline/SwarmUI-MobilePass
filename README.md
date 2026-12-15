@@ -2,8 +2,8 @@
 
 Mobile Pass is a SwarmUI extension with two layers:
 
-- **Structural layer** (`Assets/mobile-layout.css`): loads for every theme and only acts at viewport widths of 768 CSS pixels and below. It fixes layout, overflow and stacking on phones, with no colours or fonts, and leaves desktop and Generate's swipe and keyboard behaviour to SwarmUI.
-- **Calm Dark** (`Assets/calm-dark.css`, `Assets/calm-dark.js`): an opt-in theme with a neutral image stage, one warm accent on Generate, and phone UX on top of SwarmUI's own mobile layout. Nobody gets it unless they pick it, and the script does nothing under any other theme.
+- **Structural layer** (`Assets/mobile-layout.css`, `Assets/bottom-nav.css`, `Assets/bottom-nav.js`): loads for every theme. It fixes layout, overflow and stacking on phones and provides optional bottom navigation in SwarmUI's Mobile layout mode. The navigation takes its colours from the active theme.
+- **Calm Dark** (`Assets/calm-dark.css`, `Assets/calm-dark.js`): an opt-in theme with a neutral image stage, one warm accent on Generate, and additional phone controls. Its script does nothing under any other theme.
 
 ## Install
 
@@ -28,13 +28,16 @@ Open **User → User Settings**, set **Theme** to **Calm Dark** and save. The th
 
 ## Phone bottom navigation
 
-Bottom navigation is part of Calm Dark in **Mobile layout mode** (automatic below 768px wide, or forced under **User → Generate Tab Layout**). SwarmUI's top tabs move into a 56px bar at the bottom of the screen, with an icon and a label of up to two lines each. This includes extension tabs and still respects tab permissions. There is no separate setting; pick another theme to go without the bottom bar.
+Bottom navigation works with every SwarmUI theme. Under **User → Generate Tab Layout**, set **Bottom navigation (phone layout)** to **Auto** (the default) or **Never**. The setting is saved to your SwarmUI account and takes effect immediately; there is no separate Save step.
 
-In Mobile layout mode, the Generate tab's library collapses to one row (model, queue and a **Library** button that opens the full sheet). The bar hides while the keyboard is open, a text field is focused or the library sheet is up.
+- **Auto** moves SwarmUI's top tabs into a 56px bar in **Mobile layout mode** (automatic below 768px wide or forced with **Mobile/Desktop Layout**). Each tab has an icon and up to two lines of text. Extension tabs are included, and tab permissions still apply.
+- **Never** leaves the top tabs and Generate library in their standard SwarmUI positions.
+
+When bottom navigation is enabled, the Generate tab's library collapses to one row with the model picker, queue and a **Library** button that opens the full sheet. The bottom navigation hides while the keyboard is open, a text field is focused or the library sheet is open.
 
 ### Presets and LoRAs on a phone
 
-In Mobile layout mode, the collapsed library row shows the Model picker and, while any are selected, **Presets (n)** and **LoRAs (n)** buttons. Tapping one opens the library sheet on that tab. At the top of the open sheet, each selected preset and LoRA has its own row. A LoRA row has its name, the confinement picker (**@ Global**, Base, Refiner, Video, VideoSwap), the weight field and a remove (**×**) button. A preset row has its name and a remove button. These are SwarmUI's own controls, enlarged to 44px targets with 16px text; changing them updates the hidden LoRA parameters exactly as on desktop. Tapping a LoRA's name still opens SwarmUI's info popover.
+With bottom navigation enabled, the collapsed library row shows the Model picker and, while any are selected, **Presets (n)** and **LoRAs (n)** buttons. Tapping one opens the library sheet on that tab. At the top of the open sheet, each selected preset and LoRA has its own row. A LoRA row has its name, the confinement picker (**@ Global**, Base, Refiner, Video, VideoSwap), the weight field and a remove (**×**) button. A preset row has its name and a remove button. These are SwarmUI's own controls, enlarged to 44px targets with 16px text; changing them updates the hidden LoRA parameters exactly as on desktop. Tapping a LoRA's name still opens SwarmUI's info popover.
 
 ## What Calm Dark adds in Mobile layout mode
 
